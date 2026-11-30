@@ -220,13 +220,19 @@ export async function sendOrderViaFormSubmit(
   }
 
   try {
+    const formData = new FormData();
+    const payload = buildFormSubmitOrderPayload(order);
+    for (const [key, val] of Object.entries(payload)) {
+      formData.append(key, String(val));
+    }
+
     const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify(buildFormSubmitOrderPayload(order)),
+      body: formData,
+      signal: AbortSignal.timeout(6000),
     });
     const data = (await res.json().catch(() => ({}))) as {
       success?: boolean | string;
@@ -286,24 +292,25 @@ export async function sendContactViaFormSubmit(
     return { sent: false, status: 'failed', error: 'Invalid recipient email' };
   }
   try {
+    const formData = new FormData();
+    formData.append('name', msg.name);
+    formData.append('email', msg.email || DEFAULT_RECIPIENT_EMAIL);
+    formData.append('_subject', `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`);
+    formData.append('_template', 'table');
+    formData.append('_captcha', 'false');
+    formData.append('Nom', msg.name);
+    formData.append('Telephone', msg.phone);
+    formData.append('Email', msg.email || '—');
+    formData.append('Objet', msg.subject);
+    formData.append('Message', msg.message);
+
     const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        name: msg.name,
-        email: msg.email || DEFAULT_RECIPIENT_EMAIL,
-        _subject: `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`,
-        _template: 'table',
-        _captcha: 'false',
-        Nom: msg.name,
-        Telephone: msg.phone,
-        Email: msg.email || '—',
-        Objet: msg.subject,
-        Message: msg.message,
-      }),
+      body: formData,
+      signal: AbortSignal.timeout(6000),
     });
     const data = (await res.json().catch(() => ({}))) as {
       success?: boolean | string;
@@ -318,7 +325,7 @@ export async function sendContactViaFormSubmit(
       sent: false,
       needsActivation: /activat/i.test(text),
       status: 'pending_emailjs',
-      error: text || 'Email confirmation required',
+      error: text || 'Confirmation email required',
     };
   } catch (err) {
     return {

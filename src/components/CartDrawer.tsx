@@ -104,6 +104,11 @@ export function CartDrawer() {
       }
 
       let finalOrder: Order = data.order;
+      setConfirmedOrder(finalOrder);
+      clearCart();
+      setSubmitting(false);
+      void refreshProducts();
+
       const emailjsConfig = resolveEmailJsConfig({
         ...siteContent,
         email: data.emailjs?.recipientEmail || siteContent?.email,
@@ -114,41 +119,31 @@ export function CartDrawer() {
 
       setEmailNeedsActivation(false);
       if (!data.emailNotification?.sent) {
-        const dispatchRes = emailjsConfig.configured
-          ? await sendOrderViaEmailJS(data.order, emailjsConfig)
-          : await sendOrderViaFormSubmit(data.order, emailjsConfig.recipientEmail);
-
-        if (dispatchRes.needsActivation) {
-          setEmailNeedsActivation(true);
-        }
-
-        if (data.receiptProof && (dispatchRes.status === 'sent' || dispatchRes.status === 'failed')) {
+        void (async () => {
           try {
-            const statusRes = await fetch(`/api/orders/${data.order.id}/email-status`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                receiptProof: data.receiptProof,
-                status: dispatchRes.status,
-              }),
-            });
-            if (statusRes.ok) {
-              const statusData = await statusRes.json();
-              if (statusData.order) finalOrder = statusData.order;
+            const dispatchRes = emailjsConfig.configured
+              ? await sendOrderViaEmailJS(data.order, emailjsConfig)
+              : await sendOrderViaFormSubmit(data.order, emailjsConfig.recipientEmail);
+
+            if (dispatchRes.needsActivation) {
+              setEmailNeedsActivation(true);
+            }
+
+            if (data.receiptProof && (dispatchRes.status === 'sent' || dispatchRes.status === 'failed')) {
+              await fetch(`/api/orders/${data.order.id}/email-status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  receiptProof: data.receiptProof,
+                  status: dispatchRes.status,
+                }),
+              }).catch(() => {});
             }
           } catch {
-            if (dispatchRes.sent) {
-              finalOrder = { ...finalOrder, email_status: 'sent' };
-            }
+            // Background email dispatch handled silently
           }
-        } else if (dispatchRes.sent) {
-          finalOrder = { ...finalOrder, email_status: 'sent' };
-        }
+        })();
       }
-
-      setConfirmedOrder(finalOrder);
-      clearCart();
-      await refreshProducts();
     } catch {
       setSubmitError('Network error while submitting your order.');
     } finally {
