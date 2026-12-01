@@ -2576,7 +2576,7 @@ export function AdminPage() {
                           Galerie &amp; Posts Instagram (@domaineessaoudi)
                         </h3>
                         <p className="text-xs text-[#7A98A8] mt-0.5">
-                          Collez un lien de post/reel Instagram (ex: instagram.com/p/...) ou ajoutez une image + légende.
+                          Collez jusqu’à 10 liens de posts/reels Instagram (ex: https://www.instagram.com/p/...) pour les afficher dans la section Latest Instagram Posts.
                         </p>
                       </div>
                       <button
