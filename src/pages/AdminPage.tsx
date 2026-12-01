@@ -2615,13 +2615,23 @@ export function AdminPage() {
                       </p>
                     ) : (
                       <div className="space-y-3">
-                        {contentForm.instagramPosts.map((post, idx) => (
+                        {contentForm.instagramPosts.map((post, idx) => {
+                          const total = contentForm.instagramPosts?.length || 0;
+                          const isShownInLatest10 = idx >= Math.max(0, total - 10);
+                          return (
                           <div
                             key={post.id}
                             className="rounded-xl border border-[#1E3444] bg-[#12222B] p-3.5 space-y-3"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-[#38BDF8]">Post #{idx + 1}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-[#38BDF8]">Post #{idx + 1}</span>
+                                {isShownInLatest10 && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    Affiché (10 derniers)
+                                  </span>
+                                )}
+                              </div>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -2746,7 +2756,8 @@ export function AdminPage() {
                               </div>
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>

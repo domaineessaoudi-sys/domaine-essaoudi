@@ -20,7 +20,7 @@ function extractInstagramUsername(url: string): string {
 }
 
 function getInstagramPostEmbedUrl(postUrl: string): string | null {
-  const match = /instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i.exec(postUrl);
+  const match = /instagram\.com\/(?:[^/]+\/)?(p|reel|tv)\/([A-Za-z0-9_-]+)/i.exec(postUrl);
   if (!match) return null;
   const origin = typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : '';
   return `https://www.instagram.com/${match[1]}/${match[2]}/embed/captioned/?cr=1&v=14&rd=${origin}`;
@@ -119,11 +119,11 @@ export function GalleryPage() {
   const igUsername = extractInstagramUsername(instagramUrl);
   const whatsappDigits = (siteContent?.whatsapp || '+212 654 53 85 95').replace(/\D/g, '');
 
-  // Show up to the 10 latest configured Instagram posts
+  // Show the 10 latest configured Instagram posts (newest first)
   const latestPosts = useMemo<InstagramPost[]>(() => {
     const custom = siteContent?.instagramPosts;
     if (!Array.isArray(custom) || custom.length === 0) return [];
-    return custom.slice(0, 10);
+    return custom.slice(-10).reverse();
   }, [siteContent]);
 
   const getCaption = (post: InstagramPost) =>
