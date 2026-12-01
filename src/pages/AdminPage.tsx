@@ -902,27 +902,27 @@ export function AdminPage() {
   }
 
   return (
-    <div className="admin-theme dark h-screen p-2 sm:p-5 lg:p-7 flex justify-center items-start bg-[#070E13] overflow-hidden">
+    <div className="admin-theme dark h-dvh p-0 sm:p-4 lg:p-7 flex justify-center items-start bg-[#070E13] overflow-hidden">
       {/* Main Dashboard Canvas Shell (Floating Card from design) */}
-      <div className="w-full h-full bg-[#0D171F] rounded-[32px] sm:rounded-[36px] border border-[#1E3444] shadow-[0_25px_60px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
+      <div className="w-full h-full bg-[#0D171F] rounded-none sm:rounded-[32px] lg:rounded-[36px] border-0 sm:border border-[#1E3444] shadow-[0_25px_60px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
         {/* Top Header Bar inside Shell */}
-        <header className="h-20 border-b border-[#182B37] px-4 sm:px-8 flex items-center justify-between gap-4 bg-[#0D171F]/90 backdrop-blur-md shrink-0 rounded-t-[32px] sm:rounded-t-[36px] relative z-40">
+        <header className="h-16 sm:h-20 border-b border-[#182B37] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 bg-[#0D171F]/90 backdrop-blur-md shrink-0 rounded-none sm:rounded-t-[32px] lg:rounded-t-[36px] relative z-40">
           {/* Left Brand + Active Section */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center font-bold text-sm shadow-md shadow-sky-500/20 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1 overflow-hidden">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 shrink-0">
                 DE
               </div>
-              <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#67D4F8] truncate">
+              <span className="hidden sm:inline font-display font-extrabold text-base sm:text-lg tracking-tight text-[#67D4F8] truncate">
                 domaine essaoudi
               </span>
             </div>
 
-            <span className="text-[#253E50] text-xl font-light hidden sm:inline">
+            <span className="text-[#253E50] text-xl font-light hidden sm:inline shrink-0">
               |
             </span>
 
-            <span className="font-display font-bold text-xs sm:text-sm tracking-wider text-[#E2EFF7] uppercase truncate hidden sm:inline">
+            <span className="font-display font-bold text-xs sm:text-sm tracking-wider text-[#E2EFF7] uppercase truncate">
               {activeTab === 'overview'
                 ? 'DASHBOARD'
                 : activeTab === 'products'
@@ -938,7 +938,7 @@ export function AdminPage() {
           </div>
 
           {/* Right Area: Alerts, User greeting, CTA "VOIR WEB SITE", Logout */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
             {/* ===== Notification Bell ===== */}
             <div className="relative" ref={notifRef}>
               <button
@@ -947,7 +947,7 @@ export function AdminPage() {
                   setNotifOpen((v) => !v);
                   if (!notifOpen) markAllSeen();
                 }}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative ${totalNotifCount > 0
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors relative ${totalNotifCount > 0
                   ? 'text-amber-400 hover:bg-amber-500/10 hover:text-amber-300'
                   : 'text-[#7A98A8] hover:text-[#38BDF8] hover:bg-[#152530]'
                   }`}
@@ -955,12 +955,12 @@ export function AdminPage() {
                 aria-label="Notifications"
               >
                 {totalNotifCount > 0
-                  ? <BellRing className="w-5 h-5 animate-[wiggle_1s_ease-in-out_infinite]" />
-                  : <Bell className="w-5 h-5" />}
+                  ? <BellRing className="w-4.5 h-4.5 sm:w-5 sm:h-5 animate-[wiggle_1s_ease-in-out_infinite]" />
+                  : <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />}
 
                 {/* Count badge */}
                 {totalNotifCount > 0 && (
-                  <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md animate-pulse leading-none">
+                  <span className="absolute -top-0.5 -end-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md animate-pulse leading-none">
                     {totalNotifCount > 9 ? '9+' : totalNotifCount}
                   </span>
                 )}
@@ -968,7 +968,7 @@ export function AdminPage() {
 
               {/* ===== Notification Dropdown Panel ===== */}
               {notifOpen && (
-                <div className="absolute end-0 top-12 w-80 sm:w-96 bg-[#0D171F] border border-[#1E3444] rounded-2xl shadow-2xl shadow-black/60 z-[200] overflow-hidden">
+                <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:end-0 top-16 sm:top-12 w-auto sm:w-96 bg-[#0D171F] border border-[#1E3444] rounded-2xl shadow-2xl shadow-black/60 z-[200] overflow-hidden">
                   {/* Header */}
                   <div className="flex items-center justify-between px-4 py-3 border-b border-[#1E3444]">
                     <div className="flex items-center gap-2">
@@ -1082,8 +1082,8 @@ export function AdminPage() {
             </div>
 
             {/* User Greeting & Avatar */}
-            <div className="flex items-center gap-2.5 ps-1 sm:ps-2">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#1E3444] shadow-xs shrink-0 uppercase">
+            <div className="flex items-center gap-2 sm:gap-2.5 ps-0.5 sm:ps-2">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8] text-white flex items-center justify-center font-bold text-[11px] sm:text-xs ring-2 ring-[#1E3444] shadow-xs shrink-0 uppercase">
                 {currentUsername
                   .split(' ')
                   .map((w) => w[0])
@@ -1105,10 +1105,10 @@ export function AdminPage() {
             <button
               type="button"
               onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
-              className="bg-gradient-to-r from-[#00C9A7] to-[#00A887] hover:from-[#00B899] hover:to-[#00987A] text-white font-bold text-xs uppercase tracking-wider px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-lg flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-gradient-to-r from-[#00C9A7] to-[#00A887] hover:from-[#00B899] hover:to-[#00987A] text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-lg flex items-center gap-1.5 sm:gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Retourner à la boutique publique"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">VOIR WEB SITE</span>
               <span className="sm:hidden">SITE</span>
             </button>
@@ -1117,7 +1117,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-950/40 transition-colors"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-950/40 transition-colors"
               title={t.admin.logoutBtn}
               aria-label="Déconnexion"
             >
@@ -1128,15 +1128,15 @@ export function AdminPage() {
 
         {/* Body Section: Left Pill Sidebar (full-height) + Scrollable Main Content */}
         <div className="flex flex-col md:flex-row flex-1 overflow-hidden gap-0">
-          {/* Left Vertical Pill Sidebar */}
-          <aside className="w-full md:w-28 md:h-full bg-[#12222B] md:rounded-none md:rounded-bl-[32px] border-b md:border-b-0 md:border-r border-[#1E3444] p-2 sm:p-3 md:py-8 md:px-4 flex flex-row md:flex-col items-center justify-between md:justify-start gap-2 md:gap-6 shrink-0 shadow-lg z-30 overflow-x-auto md:overflow-y-auto no-scrollbar">
+          {/* Left Vertical Pill Sidebar (6-col bar on mobile, vertical rail on md+) */}
+          <aside className="w-full md:w-28 md:h-full bg-[#12222B] md:rounded-none md:rounded-bl-[32px] border-b md:border-b-0 md:border-r border-[#1E3444] px-2 py-2 sm:p-3 md:py-8 md:px-4 grid grid-cols-6 md:flex md:flex-col items-center md:justify-start gap-1 sm:gap-2 md:gap-6 shrink-0 shadow-lg z-30 overflow-x-hidden md:overflow-y-auto no-scrollbar">
             {(
               [
                 { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
                 { key: 'products', label: 'Produits', icon: Package },
                 { key: 'orders', label: 'Commandes', icon: ShoppingCart },
                 { key: 'content', label: 'Contenu', icon: Sliders },
-                { key: 'users', label: 'Utilisateurs', icon: Users },
+                { key: 'users', label: 'Users', icon: Users },
                 { key: 'sql', label: 'Supabase', icon: Database },
               ] as const
             ).map((item) => {
@@ -1147,14 +1147,14 @@ export function AdminPage() {
                   key={item.key}
                   type="button"
                   onClick={() => setActiveTab(item.key)}
-                  className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${isActive
-                    ? 'bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/25 scale-105'
+                  className={`w-full py-2 md:py-0 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${isActive
+                    ? 'bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/25 md:scale-105'
                     : 'text-[#648496] hover:text-[#38BDF8] hover:bg-[#1A2E3B]'
                     }`}
                   title={item.label}
                 >
-                  <IconComp className="w-5 h-5 shrink-0" />
-                  <span className="text-[9px] font-semibold leading-none tracking-tight">
+                  <IconComp className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <span className="text-[9px] font-semibold leading-none tracking-tight truncate max-w-full px-0.5">
                     {item.label}
                   </span>
                 </button>
@@ -1169,7 +1169,7 @@ export function AdminPage() {
           {/* Right Main Working Area — only this scrolls */}
           <main
             ref={adminMainRef}
-            className="flex-1 w-full min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 scroll-smooth"
+            className="flex-1 w-full min-w-0 overflow-y-auto p-3.5 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 scroll-smooth"
           >
             {adminDbError && activeTab !== 'sql' && (
               <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-red-300">
@@ -1216,72 +1216,73 @@ export function AdminPage() {
                 </div>
 
                 {/* Top 4 KPI Metrics Row (Matching the 4 horizontal metrics) */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                   {/* Metric 1: Total Products */}
-                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums">
+                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-3.5 sm:p-5 shadow-xs flex items-start sm:items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums leading-tight">
                         {stats.totalProducts}
                       </div>
-                      <div className="text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1">
+                      <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1 leading-tight">
                         PRODUITS EN LIGNE
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-500 flex items-center justify-center shrink-0">
-                      <Rocket className="w-5 h-5" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-500 flex items-center justify-center shrink-0">
+                      <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   </div>
 
                   {/* Metric 2: Total Orders */}
-                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums">
+                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-3.5 sm:p-5 shadow-xs flex items-start sm:items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums leading-tight">
                         {stats.totalOrders}
                       </div>
-                      <div className="text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1">
+                      <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1 leading-tight">
                         COMMANDES TOTALES
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-500 flex items-center justify-center shrink-0">
-                      <Cloud className="w-5 h-5" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-500 flex items-center justify-center shrink-0">
+                      <Cloud className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   </div>
 
                   {/* Metric 3: Total Revenue */}
-                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#0284C7] dark:text-[#38BDF8] tabular-nums">
-                        {stats.totalRevenueMad} <span className="text-sm font-semibold text-[#7A98A8]">MAD</span>
+                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-3.5 sm:p-5 shadow-xs flex items-start sm:items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-xl sm:text-3xl font-extrabold text-[#0284C7] dark:text-[#38BDF8] tabular-nums leading-tight">
+                        {stats.totalRevenueMad}{' '}
+                        <span className="text-xs sm:text-sm font-semibold text-[#7A98A8]">MAD</span>
                       </div>
-                      <div className="text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1">
+                      <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1 leading-tight">
                         CHIFFRE D'AFFAIRES
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center shrink-0">
-                      <Star className="w-5 h-5 fill-amber-500/20" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center shrink-0">
+                      <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-500/20" />
                     </div>
                   </div>
 
                   {/* Metric 4: Messages */}
-                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums">
+                  <div className="bg-white dark:bg-[#12222B] rounded-2xl border border-[#E1EDF3] dark:border-[#1E3444] p-3.5 sm:p-5 shadow-xs flex items-start sm:items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-xl sm:text-3xl font-extrabold text-[#132E3F] dark:text-[#EEF6FA] tabular-nums leading-tight">
                         {stats.unreadMessages}
                       </div>
-                      <div className="text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1">
+                      <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7A98A8] dark:text-[#6C8A9B] uppercase mt-1 leading-tight">
                         MESSAGES CLIENTS
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 flex items-center justify-center shrink-0">
-                      <MessageSquare className="w-5 h-5" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   </div>
                 </div>
 
                 {/* Middle Two-Column Grid: Donut + Bar Chart (Left) and Recent Orders (Right) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
                   {/* Left Card: Category Breakdown with Donut & Bar Charts */}
-                  <div className="lg:col-span-7 bg-[#F4F9FC] dark:bg-[#12222B] rounded-[28px] border border-[#E1EDF3] dark:border-[#1E3444] p-6 space-y-6 shadow-xs">
+                  <div className="lg:col-span-7 bg-[#F4F9FC] dark:bg-[#12222B] rounded-2xl sm:rounded-[28px] border border-[#E1EDF3] dark:border-[#1E3444] p-4 sm:p-6 space-y-5 sm:space-y-6 shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <h2 className="font-display font-bold text-base text-[#132E3F] dark:text-[#EEF6FA]">
@@ -1461,7 +1462,7 @@ export function AdminPage() {
                   </div>
 
                   {/* Right Card: Recent Orders / Reviews (SON YAPILAN YORUMLAR in design) */}
-                  <div className="lg:col-span-5 bg-white dark:bg-[#12222B] rounded-[28px] border border-[#E1EDF3] dark:border-[#1E3444] p-6 space-y-4 shadow-xs flex flex-col justify-between">
+                  <div className="lg:col-span-5 bg-white dark:bg-[#12222B] rounded-2xl sm:rounded-[28px] border border-[#E1EDF3] dark:border-[#1E3444] p-4 sm:p-6 space-y-4 shadow-xs flex flex-col justify-between">
                     <div className="flex items-center justify-between pb-2 border-b border-[#EDF4F8] dark:border-[#1E3444]">
                       <div>
                         <h2 className="font-display font-bold text-base text-[#132E3F] dark:text-[#EEF6FA]">
@@ -1554,23 +1555,23 @@ export function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {/* Card 1: Cyan / Emerald Gradient */}
                     <div
                       onClick={() => setActiveTab('products')}
-                      className="group cursor-pointer p-5 rounded-[24px] bg-gradient-to-br from-[#00C9A7] via-[#00BFA5] to-[#0096C7] text-white shadow-md shadow-emerald-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-36"
+                      className="group cursor-pointer p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-gradient-to-br from-[#00C9A7] via-[#00BFA5] to-[#0096C7] text-white shadow-md shadow-emerald-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-32 sm:h-36"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                          <Package className="w-5 h-5 text-white" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                          <Package className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                         </div>
                         <ArrowRight className="w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <div>
-                        <div className="font-display font-bold text-sm tracking-wide">
+                        <div className="font-display font-bold text-xs sm:text-sm tracking-wide">
                           Catalogue Produits
                         </div>
-                        <div className="text-xs text-white/80 mt-0.5">
+                        <div className="text-[11px] sm:text-xs text-white/80 mt-0.5 truncate">
                           {stats.totalProducts} produits en ligne
                         </div>
                       </div>
@@ -1579,19 +1580,19 @@ export function AdminPage() {
                     {/* Card 2: Pink / Magenta / Rose Gradient */}
                     <div
                       onClick={() => setActiveTab('orders')}
-                      className="group cursor-pointer p-5 rounded-[24px] bg-gradient-to-br from-[#FF577F] via-[#FF4071] to-[#E0245E] text-white shadow-md shadow-rose-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-36"
+                      className="group cursor-pointer p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-gradient-to-br from-[#FF577F] via-[#FF4071] to-[#E0245E] text-white shadow-md shadow-rose-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-32 sm:h-36"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                          <ShoppingCart className="w-5 h-5 text-white" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                          <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                         </div>
                         <ArrowRight className="w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <div>
-                        <div className="font-display font-bold text-sm tracking-wide">
+                        <div className="font-display font-bold text-xs sm:text-sm tracking-wide">
                           Commandes Clients
                         </div>
-                        <div className="text-xs text-white/80 mt-0.5">
+                        <div className="text-[11px] sm:text-xs text-white/80 mt-0.5 truncate">
                           {stats.totalOrders} commandes passées
                         </div>
                       </div>
@@ -1600,19 +1601,19 @@ export function AdminPage() {
                     {/* Card 3: Royal Blue / Indigo Gradient */}
                     <div
                       onClick={() => setActiveTab('content')}
-                      className="group cursor-pointer p-5 rounded-[24px] bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] text-white shadow-md shadow-blue-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-36"
+                      className="group cursor-pointer p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] text-white shadow-md shadow-blue-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-32 sm:h-36"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                          <Sliders className="w-5 h-5 text-white" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                          <Sliders className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                         </div>
                         <ArrowRight className="w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <div>
-                        <div className="font-display font-bold text-sm tracking-wide">
+                        <div className="font-display font-bold text-xs sm:text-sm tracking-wide">
                           Contenu &amp; Contacts
                         </div>
-                        <div className="text-xs text-white/80 mt-0.5">
+                        <div className="text-[11px] sm:text-xs text-white/80 mt-0.5 truncate">
                           Textes, livraison &amp; EmailJS
                         </div>
                       </div>
@@ -1621,19 +1622,19 @@ export function AdminPage() {
                     {/* Card 4: Sky / Cyan Gradient */}
                     <div
                       onClick={() => setActiveTab('sql')}
-                      className="group cursor-pointer p-5 rounded-[24px] bg-gradient-to-br from-[#06B6D4] via-[#0284C7] to-[#0369A1] text-white shadow-md shadow-cyan-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-36"
+                      className="group cursor-pointer p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-gradient-to-br from-[#06B6D4] via-[#0284C7] to-[#0369A1] text-white shadow-md shadow-cyan-500/15 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex flex-col justify-between h-32 sm:h-36"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                          <Database className="w-5 h-5 text-white" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                          <Database className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                         </div>
                         <ArrowRight className="w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <div>
-                        <div className="font-display font-bold text-sm tracking-wide">
+                        <div className="font-display font-bold text-xs sm:text-sm tracking-wide">
                           Supabase SQL
                         </div>
-                        <div className="text-xs text-white/80 mt-0.5">
+                        <div className="text-[11px] sm:text-xs text-white/80 mt-0.5 truncate">
                           Base de données connectée
                         </div>
                       </div>
@@ -1646,9 +1647,9 @@ export function AdminPage() {
             {/* PRODUCTS TAB */}
             {activeTab === 'products' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="relative">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                    <div className="relative w-full sm:w-64">
                       <Search
                         className="w-4 h-4 text-[#7A98A8] absolute start-3 top-1/2 -translate-y-1/2"
                         aria-hidden="true"
@@ -1659,7 +1660,7 @@ export function AdminPage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Rechercher un produit…"
                         aria-label="Rechercher un produit"
-                        className="ps-9 pe-3 py-2 text-sm rounded-xl border border-[#1E3444] bg-[#0B151C] text-[#EEF6FA] placeholder-[#557182] focus:outline-none focus:border-sky-500"
+                        className="w-full ps-9 pe-3 py-2 text-sm rounded-xl border border-[#1E3444] bg-[#0B151C] text-[#EEF6FA] placeholder-[#557182] focus:outline-none focus:border-sky-500"
                       />
                     </div>
 
@@ -1667,7 +1668,7 @@ export function AdminPage() {
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value as 'all' | ProductCategory)}
                       aria-label="Filtrer par catégorie"
-                      className="px-3.5 py-2 text-sm rounded-xl border border-[#1E3444] bg-[#0B151C] text-[#EEF6FA] focus:outline-none focus:border-sky-500"
+                      className="w-full sm:w-auto px-3.5 py-2 text-sm rounded-xl border border-[#1E3444] bg-[#0B151C] text-[#EEF6FA] focus:outline-none focus:border-sky-500"
                     >
                       <option value="all">{t.common.allCategories}</option>
                       <option value="vegetables">{t.nav.vegetables}</option>

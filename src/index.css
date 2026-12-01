@@ -50,6 +50,7 @@
   --adm-tab-bg: #0f1c25;
   --adm-header-bg: #0d171f;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--adm-bg);
   color: var(--adm-text-body);
 }
