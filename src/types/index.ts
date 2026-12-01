@@ -152,6 +152,7 @@ export interface SiteContent {
   hours_en: string;
   hours_ar: string;
   deliveryZones: DeliveryZone[];
+  freeDeliveryPromo?: boolean;
   testimonials: Testimonial[];
   socialInstagram: string;
   socialFacebook: string;

@@ -46,9 +46,10 @@ export function isValidMoroccanPhone(input: string): boolean {
 export function calculateDeliveryFee(
   subtotalMad: number,
   zone: DeliveryZone | undefined,
-  deliveryMethod: 'delivery' | 'pickup'
+  deliveryMethod: 'delivery' | 'pickup',
+  freeDeliveryPromo = false
 ): number {
-  if (deliveryMethod === 'pickup') {
+  if (deliveryMethod === 'pickup' || freeDeliveryPromo) {
     return 0;
   }
   if (!zone) {
@@ -63,7 +64,8 @@ export function calculateDeliveryFee(
 export function calculateCartTotals(
   items: CartItem[],
   zone: DeliveryZone | undefined,
-  deliveryMethod: 'delivery' | 'pickup'
+  deliveryMethod: 'delivery' | 'pickup',
+  freeDeliveryPromo = false
 ): {
   itemCount: number;
   subtotalMad: number;
@@ -78,11 +80,16 @@ export function calculateCartTotals(
   );
   const roundedSubtotal = Math.round(subtotalMad * 100) / 100;
   const deliveryFeeMad =
-    items.length === 0 ? 0 : calculateDeliveryFee(roundedSubtotal, zone, deliveryMethod);
+    items.length === 0
+      ? 0
+      : calculateDeliveryFee(roundedSubtotal, zone, deliveryMethod, freeDeliveryPromo);
   const totalMad = Math.round((roundedSubtotal + deliveryFeeMad) * 100) / 100;
   const threshold = zone?.free_threshold_mad ?? 0;
   const amountToFreeDelivery =
-    deliveryMethod === 'delivery' && threshold > 0 && roundedSubtotal < threshold
+    !freeDeliveryPromo &&
+    deliveryMethod === 'delivery' &&
+    threshold > 0 &&
+    roundedSubtotal < threshold
       ? Math.round((threshold - roundedSubtotal) * 100) / 100
       : 0;
 

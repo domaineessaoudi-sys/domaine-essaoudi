@@ -35,6 +35,7 @@ import {
   Sun,
   Trash2,
   TrendingUp,
+  Truck,
   Upload,
   User,
   UserPlus,
@@ -2571,6 +2572,307 @@ export function AdminPage() {
                         }
                         className="w-full px-3 py-2 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
                       />
+                    </div>
+                  </div>
+
+                  {/* Livraison au Maroc — Villes & Livraison Gratuite */}
+                  <div className="rounded-xl border border-[#1E3444] bg-[#0B151C] p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <Truck className="w-5 h-5 text-[#38BDF8] shrink-0 mt-0.5" aria-hidden="true" />
+                        <div>
+                          <h3 className="text-sm font-semibold text-[#EEF6FA]">
+                            Configuration Livraison au Maroc
+                          </h3>
+                          <p className="text-xs text-[#7A98A8] mt-0.5">
+                            Ajoutez vos villes / zones de livraison, modifiez les frais ou activez la livraison gratuite.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setContentForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  deliveryZones: [
+                                    ...(prev.deliveryZones || []),
+                                    {
+                                      id: `ville-${Date.now()}`,
+                                      name_fr: '',
+                                      name_en: '',
+                                      name_ar: '',
+                                      fee_mad: 30,
+                                      free_threshold_mad: 400,
+                                      eta_fr: 'Livraison sous 24h – 48h',
+                                      eta_en: 'Delivery within 24h – 48h',
+                                      eta_ar: 'التوصيل خلال 24 – 48 ساعة',
+                                    },
+                                  ],
+                                }
+                              : prev
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Ajouter une ville</span>
+                      </button>
+                    </div>
+
+                    {/* Global Free Delivery Toggle */}
+                    <div
+                      className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                        contentForm.freeDeliveryPromo
+                          ? 'border-emerald-500/40 bg-emerald-500/10'
+                          : 'border-[#1E3444] bg-[#12222B]'
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs sm:text-sm font-bold text-[#EEF6FA] flex items-center gap-2">
+                          <span>Livraison Gratuite partout au Maroc (Promo)</span>
+                          {contentForm.freeDeliveryPromo && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              ACTIF — 0 DH
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#7A98A8] mt-0.5">
+                          Activez cette option pour offrir la livraison gratuite temporairement sur toutes les villes sans perdre vos tarifs ci-dessous.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(contentForm.freeDeliveryPromo)}
+                        onClick={() =>
+                          setContentForm((prev) =>
+                            prev ? { ...prev, freeDeliveryPromo: !prev.freeDeliveryPromo } : prev
+                          )
+                        }
+                        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                          contentForm.freeDeliveryPromo ? 'bg-emerald-500' : 'bg-[#253E50]'
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${
+                            contentForm.freeDeliveryPromo ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Cities / Delivery Zones List */}
+                    <div className="space-y-3">
+                      {(contentForm.deliveryZones || []).map((zone, idx) => {
+                        const isFreeCity = Number(zone.fee_mad) === 0;
+                        return (
+                          <div
+                            key={zone.id}
+                            className="rounded-xl border border-[#1E3444] bg-[#12222B] p-3.5 space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-[#38BDF8]">
+                                  Ville / Zone #{idx + 1}
+                                </span>
+                                {(isFreeCity || contentForm.freeDeliveryPromo) && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    Gratuite (0 DH)
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id
+                                                ? { ...z, fee_mad: isFreeCity ? 30 : 0 }
+                                                : z
+                                            ),
+                                          }
+                                        : prev
+                                    )
+                                  }
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                                    isFreeCity
+                                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                      : 'bg-[#0B151C] text-[#8AA4B4] border-[#1E3444] hover:text-emerald-300'
+                                  }`}
+                                >
+                                  {isFreeCity ? '✓ Gratuite' : 'Rendre gratuite'}
+                                </button>
+                                {contentForm.deliveryZones.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setContentForm((prev) =>
+                                        prev
+                                          ? {
+                                              ...prev,
+                                              deliveryZones: prev.deliveryZones.filter(
+                                                (z) => z.id !== zone.id
+                                              ),
+                                            }
+                                          : prev
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>Supprimer</span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  Ville / Région (FR) *
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  placeholder="ex: Marrakech, Agadir, Tanger…"
+                                  value={zone.name_fr}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id
+                                                ? {
+                                                    ...z,
+                                                    name_fr: val,
+                                                    name_en: z.name_en === z.name_fr || !z.name_en ? val : z.name_en,
+                                                  }
+                                                : z
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  المدينة / الجهة (AR)
+                                </label>
+                                <input
+                                  type="text"
+                                  dir="rtl"
+                                  placeholder="مثال: مراكش، أكادير، طنجة…"
+                                  value={zone.name_ar}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id ? { ...z, name_ar: val } : z
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  Frais livraison (MAD)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  value={zone.fee_mad}
+                                  onChange={(e) => {
+                                    const val = Math.max(0, Number(e.target.value) || 0);
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id ? { ...z, fee_mad: val } : z
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white tabular-nums"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  Gratuite dès (MAD)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="10"
+                                  value={zone.free_threshold_mad}
+                                  onChange={(e) => {
+                                    const val = Math.max(0, Number(e.target.value) || 0);
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id
+                                                ? { ...z, free_threshold_mad: val }
+                                                : z
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white tabular-nums"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  Délai estimé (FR)
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="Livraison sous 24h"
+                                  value={zone.eta_fr}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.map((z) =>
+                                              z.id === zone.id ? { ...z, eta_fr: val } : z
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 

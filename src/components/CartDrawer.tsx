@@ -50,9 +50,11 @@ export function CartDrawer() {
     [zones, selectedZoneId]
   );
 
+  const freeDeliveryPromo = Boolean(siteContent?.freeDeliveryPromo);
+
   const totals = useMemo(
-    () => calculateCartTotals(cart, activeZone, deliveryMethod),
-    [cart, activeZone, deliveryMethod]
+    () => calculateCartTotals(cart, activeZone, deliveryMethod, freeDeliveryPromo),
+    [cart, activeZone, deliveryMethod, freeDeliveryPromo]
   );
 
   if (!isCartOpen) return null;
@@ -426,12 +428,21 @@ export function CartDrawer() {
                       onChange={(e) => setSelectedZoneId(e.target.value)}
                       className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#DCE8DF] bg-[#F7FAF7] text-[#0F2418]"
                     >
-                      {zones.map((z) => (
-                        <option key={z.id} value={z.id}>
-                          {getLocalizedField(z, 'name', lang)} — {formatMad(z.fee_mad, lang)}
-                        </option>
-                      ))}
+                      {zones.map((z) => {
+                        const isFreeZone = freeDeliveryPromo || Number(z.fee_mad) === 0;
+                        return (
+                          <option key={z.id} value={z.id}>
+                            {getLocalizedField(z, 'name', lang)} —{' '}
+                            {isFreeZone ? t.cart.freeDelivery : formatMad(z.fee_mad, lang)}
+                          </option>
+                        );
+                      })}
                     </select>
+                    {freeDeliveryPromo && (
+                      <div className="mt-2 px-3 py-1.5 rounded-lg bg-[#EDF5EF] border border-[#CFE0D4] text-xs font-semibold text-[#0E3B22]">
+                        {t.cart.freeDelivery} — {getLocalizedField(activeZone || zones[0], 'name', lang)}
+                      </div>
+                    )}
                     {activeZone && (
                       <p className="text-xs text-[#516358] mt-1.5">
                         {getLocalizedField(activeZone, 'eta', lang)}

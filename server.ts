@@ -234,7 +234,12 @@ app.post('/api/orders', async (req, res) => {
     subtotalMad = Math.round(subtotalMad * 100) / 100;
     const content = await getSiteContent();
     const zone = content.deliveryZones.find((z) => z.id === deliveryZoneId) || content.deliveryZones[0];
-    const deliveryFeeMad = calculateDeliveryFee(subtotalMad, zone, deliveryMethod);
+    const deliveryFeeMad = calculateDeliveryFee(
+      subtotalMad,
+      zone,
+      deliveryMethod,
+      Boolean(content.freeDeliveryPromo)
+    );
     const totalMad = Math.round((subtotalMad + deliveryFeeMad) * 100) / 100;
 
     const order = await createOrderRecord({
@@ -718,6 +723,36 @@ app.put('/api/admin/content', requireAdmin, async (req, res) => {
     }
     if (typeof body.email === 'string') {
       body.email = body.email.trim().slice(0, 160);
+    }
+    if (typeof body.freeDeliveryPromo === 'boolean') {
+      body.freeDeliveryPromo = Boolean(body.freeDeliveryPromo);
+    }
+    if (Array.isArray(body.deliveryZones)) {
+      body.deliveryZones = body.deliveryZones
+        .slice(0, 50)
+        .map((z: Record<string, unknown>, idx: number) => {
+          const nameFr = String(z?.name_fr || z?.name_en || `Zone ${idx + 1}`).trim().slice(0, 120);
+          const feeRaw = Number(z?.fee_mad);
+          const thresholdRaw = Number(z?.free_threshold_mad);
+          const slugBase = nameFr
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '');
+          return {
+            id: String(z?.id || `${slugBase || 'zone'}-${idx + 1}`).trim().slice(0, 80),
+            name_fr: nameFr,
+            name_en: String(z?.name_en || nameFr).trim().slice(0, 120),
+            name_ar: String(z?.name_ar || nameFr).trim().slice(0, 120),
+            fee_mad: Number.isFinite(feeRaw) && feeRaw >= 0 ? Math.round(feeRaw * 100) / 100 : 0,
+            free_threshold_mad:
+              Number.isFinite(thresholdRaw) && thresholdRaw >= 0
+                ? Math.round(thresholdRaw * 100) / 100
+                : 0,
+            eta_fr: String(z?.eta_fr || 'Livraison sous 24h – 48h').trim().slice(0, 140),
+            eta_en: String(z?.eta_en || z?.eta_fr || 'Delivery within 24h – 48h').trim().slice(0, 140),
+            eta_ar: String(z?.eta_ar || z?.eta_fr || 'التوصيل خلال 24 – 48 ساعة').trim().slice(0, 140),
+          };
+        });
     }
     if (Array.isArray(body.instagramPosts)) {
       body.instagramPosts = body.instagramPosts

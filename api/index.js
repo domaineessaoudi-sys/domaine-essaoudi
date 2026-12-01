@@ -407,6 +407,7 @@ var BASE_SITE_CONTENT = {
   socialInstagram: "https://www.instagram.com/domaineessaoudi/",
   socialFacebook: "https://www.facebook.com/profile.php?id=61596964379987",
   instagramPosts: [],
+  freeDeliveryPromo: false,
   emailjsServiceId: "",
   emailjsTemplateId: "",
   emailjsPublicKey: "",
@@ -857,6 +858,7 @@ function normalizeSocialSiteContent(merged) {
     ...merged,
     socialInstagram: legacyInstagram.has((merged.socialInstagram || "").trim()) ? BASE_SITE_CONTENT.socialInstagram : merged.socialInstagram,
     socialFacebook: legacyFacebook.has((merged.socialFacebook || "").trim()) ? BASE_SITE_CONTENT.socialFacebook : merged.socialFacebook,
+    freeDeliveryPromo: Boolean(merged.freeDeliveryPromo),
     instagramPosts: Array.isArray(merged.instagramPosts) ? merged.instagramPosts : [],
     testimonials: []
   };
@@ -1719,8 +1721,8 @@ function isValidMoroccanPhone(input) {
   const normalized = normalizeMoroccanPhone(input.trim());
   return /^\+212[567]\d{8}$/.test(normalized);
 }
-function calculateDeliveryFee(subtotalMad, zone, deliveryMethod) {
-  if (deliveryMethod === "pickup") {
+function calculateDeliveryFee(subtotalMad, zone, deliveryMethod, freeDeliveryPromo = false) {
+  if (deliveryMethod === "pickup" || freeDeliveryPromo) {
     return 0;
   }
   if (!zone) {
@@ -2333,7 +2335,12 @@ app.post("/api/orders", async (req, res) => {
     subtotalMad = Math.round(subtotalMad * 100) / 100;
     const content = await getSiteContent();
     const zone = content.deliveryZones.find((z) => z.id === deliveryZoneId) || content.deliveryZones[0];
-    const deliveryFeeMad = calculateDeliveryFee(subtotalMad, zone, deliveryMethod);
+    const deliveryFeeMad = calculateDeliveryFee(
+      subtotalMad,
+      zone,
+      deliveryMethod,
+      Boolean(content.freeDeliveryPromo)
+    );
     const totalMad = Math.round((subtotalMad + deliveryFeeMad) * 100) / 100;
     const order = await createOrderRecord({
       customer_name: customerName,
@@ -2771,6 +2778,28 @@ app.put("/api/admin/content", requireAdmin, async (req, res) => {
     }
     if (typeof body.email === "string") {
       body.email = body.email.trim().slice(0, 160);
+    }
+    if (typeof body.freeDeliveryPromo === "boolean") {
+      body.freeDeliveryPromo = Boolean(body.freeDeliveryPromo);
+    }
+    if (Array.isArray(body.deliveryZones)) {
+      body.deliveryZones = body.deliveryZones.slice(0, 50).map((z, idx) => {
+        const nameFr = String(z?.name_fr || z?.name_en || `Zone ${idx + 1}`).trim().slice(0, 120);
+        const feeRaw = Number(z?.fee_mad);
+        const thresholdRaw = Number(z?.free_threshold_mad);
+        const slugBase = nameFr.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        return {
+          id: String(z?.id || `${slugBase || "zone"}-${idx + 1}`).trim().slice(0, 80),
+          name_fr: nameFr,
+          name_en: String(z?.name_en || nameFr).trim().slice(0, 120),
+          name_ar: String(z?.name_ar || nameFr).trim().slice(0, 120),
+          fee_mad: Number.isFinite(feeRaw) && feeRaw >= 0 ? Math.round(feeRaw * 100) / 100 : 0,
+          free_threshold_mad: Number.isFinite(thresholdRaw) && thresholdRaw >= 0 ? Math.round(thresholdRaw * 100) / 100 : 0,
+          eta_fr: String(z?.eta_fr || "Livraison sous 24h \u2013 48h").trim().slice(0, 140),
+          eta_en: String(z?.eta_en || z?.eta_fr || "Delivery within 24h \u2013 48h").trim().slice(0, 140),
+          eta_ar: String(z?.eta_ar || z?.eta_fr || "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u062E\u0644\u0627\u0644 24 \u2013 48 \u0633\u0627\u0639\u0629").trim().slice(0, 140)
+        };
+      });
     }
     if (Array.isArray(body.instagramPosts)) {
       body.instagramPosts = body.instagramPosts.slice(0, 40).map((p, idx) => ({

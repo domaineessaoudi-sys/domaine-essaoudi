@@ -34,6 +34,7 @@ export const BASE_SITE_CONTENT: SiteContent = {
   socialInstagram: 'https://www.instagram.com/domaineessaoudi/',
   socialFacebook: 'https://www.facebook.com/profile.php?id=61596964379987',
   instagramPosts: [],
+  freeDeliveryPromo: false,
   emailjsServiceId: '',
   emailjsTemplateId: '',
   emailjsPublicKey: '',
@@ -543,6 +544,7 @@ function normalizeSocialSiteContent(merged: SiteContent): SiteContent {
     socialFacebook: legacyFacebook.has((merged.socialFacebook || '').trim())
       ? BASE_SITE_CONTENT.socialFacebook
       : merged.socialFacebook,
+    freeDeliveryPromo: Boolean(merged.freeDeliveryPromo),
     instagramPosts: Array.isArray(merged.instagramPosts) ? merged.instagramPosts : [],
     testimonials: [],
   };

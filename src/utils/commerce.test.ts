@@ -45,6 +45,8 @@ test('calculates delivery fees and free delivery threshold accurately', () => {
   assert.equal(calculateDeliveryFee(300, casablancaZone, 'delivery'), 0);
   assert.equal(calculateDeliveryFee(450, casablancaZone, 'delivery'), 0);
   assert.equal(calculateDeliveryFee(100, casablancaZone, 'pickup'), 0);
+  assert.equal(calculateDeliveryFee(100, casablancaZone, 'delivery', true), 0);
+  assert.equal(calculateDeliveryFee(100, { ...casablancaZone, fee_mad: 0 }, 'delivery'), 0);
 });
 
 test('calculates cart totals and remaining amount for free delivery', () => {
