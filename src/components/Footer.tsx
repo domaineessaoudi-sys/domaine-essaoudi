@@ -87,6 +87,18 @@ export function Footer() {
             </li>
             <li>
               <a
+                href="/gallery"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/gallery');
+                }}
+                className="hover:text-white transition-colors"
+              >
+                {t.nav.gallery}
+              </a>
+            </li>
+            <li>
+              <a
                 href="/about"
                 onClick={(e) => {
                   e.preventDefault();

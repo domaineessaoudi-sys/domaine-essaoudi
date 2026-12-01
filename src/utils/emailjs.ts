@@ -220,19 +220,20 @@ export async function sendOrderViaFormSubmit(
   }
 
   try {
-    const formData = new FormData();
+    const params = new URLSearchParams();
     const payload = buildFormSubmitOrderPayload(order);
     for (const [key, val] of Object.entries(payload)) {
-      formData.append(key, String(val));
+      params.append(key, String(val));
     }
 
     const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
       method: 'POST',
       headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
         Accept: 'application/json',
       },
-      body: formData,
-      signal: AbortSignal.timeout(6000),
+      body: params.toString(),
+      keepalive: true,
     });
     const data = (await res.json().catch(() => ({}))) as {
       success?: boolean | string;
@@ -292,25 +293,26 @@ export async function sendContactViaFormSubmit(
     return { sent: false, status: 'failed', error: 'Invalid recipient email' };
   }
   try {
-    const formData = new FormData();
-    formData.append('name', msg.name);
-    formData.append('email', msg.email || DEFAULT_RECIPIENT_EMAIL);
-    formData.append('_subject', `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`);
-    formData.append('_template', 'table');
-    formData.append('_captcha', 'false');
-    formData.append('Nom', msg.name);
-    formData.append('Telephone', msg.phone);
-    formData.append('Email', msg.email || '—');
-    formData.append('Objet', msg.subject);
-    formData.append('Message', msg.message);
+    const params = new URLSearchParams();
+    params.append('name', msg.name);
+    params.append('email', msg.email || DEFAULT_RECIPIENT_EMAIL);
+    params.append('_subject', `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`);
+    params.append('_template', 'table');
+    params.append('_captcha', 'false');
+    params.append('Nom', msg.name);
+    params.append('Telephone', msg.phone);
+    params.append('Email', msg.email || '—');
+    params.append('Objet', msg.subject);
+    params.append('Message', msg.message);
 
     const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
       method: 'POST',
       headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
         Accept: 'application/json',
       },
-      body: formData,
-      signal: AbortSignal.timeout(6000),
+      body: params.toString(),
+      keepalive: true,
     });
     const data = (await res.json().catch(() => ({}))) as {
       success?: boolean | string;

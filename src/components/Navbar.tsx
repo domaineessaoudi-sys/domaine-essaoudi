@@ -13,6 +13,7 @@ export function Navbar() {
     { path: '/vegetables', label: t.nav.vegetables },
     { path: '/olive-oil', label: t.nav.oliveOil },
     { path: '/chickens', label: t.nav.poultry },
+    { path: '/gallery', label: t.nav.gallery },
     { path: '/about', label: t.nav.about },
     { path: '/contact', label: t.nav.contact },
   ];
@@ -40,10 +41,10 @@ export function Navbar() {
           <span>{lang === 'ar' ? 'مزرعة السعودي' : 'Domaine Essaoudi'}</span>
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: 6 concise single-line nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#4A5D52]"
+          className="hidden lg:flex items-center gap-5 text-sm font-semibold text-[#4A5D52]"
         >
           {navItems.map((item) => {
             const active = route === item.path;

@@ -11,6 +11,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
+import { GalleryPage } from './pages/GalleryPage';
 
 function AppShell() {
   const { route, toastMessage } = useApp();
@@ -28,6 +29,7 @@ function AppShell() {
     if (route === '/vegetables') return <VegetablesPage />;
     if (route === '/olive-oil') return <OliveOilPage />;
     if (route === '/chickens') return <PoultryPage />;
+    if (route === '/gallery') return <GalleryPage />;
     if (route === '/about') return <AboutPage />;
     if (route === '/contact') return <ContactPage />;
     if (route === '/admin') return <AdminPage />;

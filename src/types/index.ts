@@ -122,6 +122,18 @@ export interface Testimonial {
   quote_ar: string;
 }
 
+export type GalleryCategory = 'farm' | 'vegetables' | 'olive-oil' | 'poultry';
+
+export interface InstagramPost {
+  id: string;
+  postUrl: string;
+  imageUrl?: string;
+  caption_fr: string;
+  caption_en: string;
+  caption_ar: string;
+  category: GalleryCategory;
+}
+
 export interface SiteContent {
   farmName: string;
   heroTitle_fr: string;
@@ -143,6 +155,7 @@ export interface SiteContent {
   testimonials: Testimonial[];
   socialInstagram: string;
   socialFacebook: string;
+  instagramPosts?: InstagramPost[];
   emailjsServiceId?: string;
   emailjsTemplateId?: string;
   emailjsPublicKey?: string;

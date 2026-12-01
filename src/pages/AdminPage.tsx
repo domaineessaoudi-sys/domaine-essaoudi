@@ -2568,6 +2568,189 @@ export function AdminPage() {
                     </div>
                   </div>
 
+                  {/* Galerie & Posts Instagram Manager */}
+                  <div className="rounded-xl border border-[#1E3444] bg-[#0B151C] p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#EEF6FA]">
+                          Galerie &amp; Posts Instagram (@domaineessaoudi)
+                        </h3>
+                        <p className="text-xs text-[#7A98A8] mt-0.5">
+                          Collez un lien de post/reel Instagram (ex: instagram.com/p/...) ou ajoutez une image + légende.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setContentForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  instagramPosts: [
+                                    ...(prev.instagramPosts || []),
+                                    {
+                                      id: `ig-${Date.now()}`,
+                                      postUrl: prev.socialInstagram || 'https://www.instagram.com/domaineessaoudi/',
+                                      imageUrl: '',
+                                      caption_fr: '',
+                                      caption_en: '',
+                                      caption_ar: '',
+                                      category: 'farm',
+                                    },
+                                  ],
+                                }
+                              : prev
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Ajouter un post</span>
+                      </button>
+                    </div>
+
+                    {(!contentForm.instagramPosts || contentForm.instagramPosts.length === 0) ? (
+                      <p className="text-xs text-[#7A98A8]">
+                        La galerie affiche actuellement le flux direct @domaineessaoudi et les photos de la ferme par défaut. Ajoutez un lien de post Instagram ci-dessus pour personnaliser la grille.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {contentForm.instagramPosts.map((post, idx) => (
+                          <div
+                            key={post.id}
+                            className="rounded-xl border border-[#1E3444] bg-[#12222B] p-3.5 space-y-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[#38BDF8]">Post #{idx + 1}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setContentForm((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          instagramPosts: (prev.instagramPosts || []).filter(
+                                            (p) => p.id !== post.id
+                                          ),
+                                        }
+                                      : prev
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Supprimer</span>
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                              <div className="sm:col-span-2">
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  URL Post / Reel Instagram
+                                </label>
+                                <input
+                                  type="url"
+                                  dir="ltr"
+                                  placeholder="https://www.instagram.com/p/..."
+                                  value={post.postUrl}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            instagramPosts: (prev.instagramPosts || []).map((p) =>
+                                              p.id === post.id ? { ...p, postUrl: val } : p
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">Catégorie</label>
+                                <select
+                                  value={post.category || 'farm'}
+                                  onChange={(e) => {
+                                    const val = e.target.value as 'farm' | 'vegetables' | 'olive-oil' | 'poultry';
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            instagramPosts: (prev.instagramPosts || []).map((p) =>
+                                              p.id === post.id ? { ...p, category: val } : p
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                >
+                                  <option value="farm">La Ferme</option>
+                                  <option value="vegetables">Légumes</option>
+                                  <option value="olive-oil">Huile d'Olive</option>
+                                  <option value="poultry">Poulet Beldi</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  URL Image (optionnel si lien /p/ Instagram)
+                                </label>
+                                <input
+                                  type="text"
+                                  dir="ltr"
+                                  placeholder="https://... ou /src/assets/..."
+                                  value={post.imageUrl || ''}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            instagramPosts: (prev.instagramPosts || []).map((p) =>
+                                              p.id === post.id ? { ...p, imageUrl: val } : p
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                  Légende (FR)
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="Description de la photo ou du post"
+                                  value={post.caption_fr}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            instagramPosts: (prev.instagramPosts || []).map((p) =>
+                                              p.id === post.id ? { ...p, caption_fr: val } : p
+                                            ),
+                                          }
+                                        : prev
+                                    );
+                                  }}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="submit"
                     disabled={savingContent}

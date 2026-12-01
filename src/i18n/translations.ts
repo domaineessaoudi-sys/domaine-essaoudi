@@ -6,6 +6,7 @@ export interface Translations {
     vegetables: string;
     oliveOil: string;
     poultry: string;
+    gallery: string;
     about: string;
     contact: string;
     admin: string;
@@ -128,6 +129,26 @@ export interface Translations {
     methodsTitle: string;
     methodsBody: string;
   };
+  gallery: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    followBtn: string;
+    liveFeedTitle: string;
+    liveFeedSubtitle: string;
+    openInstagramProfile: string;
+    postsSectionTitle: string;
+    postsSectionSubtitle: string;
+    filterAll: string;
+    filterFarm: string;
+    filterVeg: string;
+    filterOil: string;
+    filterPoultry: string;
+    viewOnInstagram: string;
+    emptyState: string;
+    ctaTitle: string;
+    ctaBody: string;
+  };
   contact: {
     title: string;
     subtitle: string;
@@ -222,6 +243,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       vegetables: 'Légumes',
       oliveOil: "Huile d'Olive",
       poultry: 'Poulet Beldi',
+      gallery: 'Galerie',
       about: 'À Propos',
       contact: 'Contact',
       admin: 'Administration',
@@ -440,6 +462,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       methodsBody:
         'À Domaine Essaoudi, rien ne se perd : les grignons d’olive enrichissent le compost, nos poules nettoient naturellement les parcelles après récolte, et l’eau d’irrigation est gérée au plus près des besoins des plantes.',
     },
+    gallery: {
+      kicker: 'Instagram · @domaineessaoudi',
+      title: 'La Galerie du Domaine',
+      subtitle:
+        'Découvrez le quotidien de notre ferme en Chaouia : récoltes à l’aube, pressage à froid de l’huile d’olive Haouzia et élevage en plein air.',
+      followBtn: 'Suivre @domaineessaoudi',
+      liveFeedTitle: 'Dernières publications Instagram',
+      liveFeedSubtitle: 'Flux en direct de notre compte officiel @domaineessaoudi',
+      openInstagramProfile: 'Ouvrir sur Instagram',
+      postsSectionTitle: 'Instants & Récoltes en images',
+      postsSectionSubtitle: 'Explorez nos moments clés et publications du terroir.',
+      filterAll: 'Tout',
+      filterFarm: 'La Ferme',
+      filterVeg: 'Légumes',
+      filterOil: "Huile d'Olive",
+      filterPoultry: 'Poulet Beldi',
+      viewOnInstagram: 'Voir sur Instagram',
+      emptyState: 'Aucune publication dans cette catégorie pour le moment.',
+      ctaTitle: 'Envie de commander nos récoltes du jour ?',
+      ctaBody: 'Suivez nos arrivages quotidiens sur Instagram ou passez commande directement en ligne.',
+    },
     contact: {
       title: 'Contacter le Domaine Essaoudi',
       subtitle:
@@ -537,6 +580,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       vegetables: 'Vegetables',
       oliveOil: 'Olive Oil',
       poultry: 'Beldi Poultry',
+      gallery: 'Gallery',
       about: 'About Us',
       contact: 'Contact',
       admin: 'Admin',
@@ -755,6 +799,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       methodsBody:
         'Nothing goes to waste at Domaine Essaoudi: olive pomace enriches our compost piles, free-range flocks naturally clear harvested beds, and drip lines conserve groundwater.',
     },
+    gallery: {
+      kicker: 'Instagram · @domaineessaoudi',
+      title: 'Farm Gallery & Instagram',
+      subtitle:
+        'Step inside daily life on our Chaouia farm: dawn harvests, cold-pressing Haouzia olive oil, and free-range Beldi poultry.',
+      followBtn: 'Follow @domaineessaoudi',
+      liveFeedTitle: 'Latest Instagram Posts',
+      liveFeedSubtitle: 'Live feed from our official @domaineessaoudi account',
+      openInstagramProfile: 'Open on Instagram',
+      postsSectionTitle: 'Harvest Moments & Highlights',
+      postsSectionSubtitle: 'Browse our curated farm stories and Instagram moments.',
+      filterAll: 'All',
+      filterFarm: 'The Farm',
+      filterVeg: 'Vegetables',
+      filterOil: 'Olive Oil',
+      filterPoultry: 'Beldi Poultry',
+      viewOnInstagram: 'View on Instagram',
+      emptyState: 'No posts in this category yet.',
+      ctaTitle: 'Ready to order today’s fresh harvest?',
+      ctaBody: 'Follow our daily updates on Instagram or place your order directly online.',
+    },
     contact: {
       title: 'Contact Domaine Essaoudi',
       subtitle:
@@ -852,6 +917,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       vegetables: 'الخضروات',
       oliveOil: 'زيت الزيتون',
       poultry: 'الدجاج البلدي',
+      gallery: 'معرض الصور',
       about: 'من نحن',
       contact: 'اتصل بنا',
       admin: 'الإدارة',
@@ -1069,6 +1135,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       methodsTitle: 'زراعة دائرية متوازنة',
       methodsBody:
         'في مزرعة السعودي لا يضيع شيء: تفل الزيتون يغذي السماد العضوي، والدجاج الحر ينظف التربة بشكل طبيعي، والسقي بالتنقيط يحافظ على الموارد المائية.',
+    },
+    gallery: {
+      kicker: 'إنستغرام · @domaineessaoudi',
+      title: 'معرض صور المزرعة',
+      subtitle:
+        'اكتشف يوميات مزرعتنا بالشاوية: القطف الصباحي للخضروات، عصر زيت الزيتون الحوزية على البارد، وتربية الدجاج البلدي الحر.',
+      followBtn: 'تابعنا @domaineessaoudi',
+      liveFeedTitle: 'أحدث منشورات إنستغرام',
+      liveFeedSubtitle: 'بث مباشر من حسابنا الرسمي @domaineessaoudi',
+      openInstagramProfile: 'افتح في إنستغرام',
+      postsSectionTitle: 'لحظات الحصاد والمنشورات',
+      postsSectionSubtitle: 'تصفح أبرز لحظات المزرعة ومنشوراتنا اليومية.',
+      filterAll: 'الكل',
+      filterFarm: 'المزرعة',
+      filterVeg: 'الخضروات',
+      filterOil: 'زيت الزيتون',
+      filterPoultry: 'الدجاج البلدي',
+      viewOnInstagram: 'شاهد على إنستغرام',
+      emptyState: 'لا توجد منشورات في هذا القسم حالياً.',
+      ctaTitle: 'هل ترغب في طلب محاصيل اليوم الطازجة؟',
+      ctaBody: 'تابع يومياتنا على إنستغرام أو اطلب منتجاتك مباشرة عبر الموقع.',
     },
     contact: {
       title: 'تواصل مع مزرعة السعودي',

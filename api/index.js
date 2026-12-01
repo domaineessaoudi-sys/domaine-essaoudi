@@ -406,6 +406,7 @@ var BASE_SITE_CONTENT = {
   hours_ar: "\u0627\u0644\u0625\u062B\u0646\u064A\u0646 \u2013 \u0627\u0644\u0633\u0628\u062A: 07:30 \u2013 18:30 \xB7 \u062A\u0648\u0635\u064A\u0644 \u0635\u0628\u0627\u062D\u064A \u0637\u0627\u0632\u062C \u064A\u0648\u0645\u064A\u0627\u064B",
   socialInstagram: "https://www.instagram.com/domaineessaoudi/",
   socialFacebook: "https://www.facebook.com/profile.php?id=61596964379987",
+  instagramPosts: [],
   emailjsServiceId: "",
   emailjsTemplateId: "",
   emailjsPublicKey: "",
@@ -856,6 +857,7 @@ function normalizeSocialSiteContent(merged) {
     ...merged,
     socialInstagram: legacyInstagram.has((merged.socialInstagram || "").trim()) ? BASE_SITE_CONTENT.socialInstagram : merged.socialInstagram,
     socialFacebook: legacyFacebook.has((merged.socialFacebook || "").trim()) ? BASE_SITE_CONTENT.socialFacebook : merged.socialFacebook,
+    instagramPosts: Array.isArray(merged.instagramPosts) ? merged.instagramPosts : [],
     testimonials: []
   };
 }
@@ -2769,6 +2771,17 @@ app.put("/api/admin/content", requireAdmin, async (req, res) => {
     }
     if (typeof body.email === "string") {
       body.email = body.email.trim().slice(0, 160);
+    }
+    if (Array.isArray(body.instagramPosts)) {
+      body.instagramPosts = body.instagramPosts.slice(0, 40).map((p, idx) => ({
+        id: String(p?.id || `ig-${Date.now()}-${idx}`).slice(0, 64),
+        postUrl: String(p?.postUrl || "https://www.instagram.com/domaineessaoudi/").trim().slice(0, 400),
+        imageUrl: String(p?.imageUrl || "").trim().slice(0, 500),
+        caption_fr: String(p?.caption_fr || "").trim().slice(0, 500),
+        caption_en: String(p?.caption_en || p?.caption_fr || "").trim().slice(0, 500),
+        caption_ar: String(p?.caption_ar || p?.caption_fr || "").trim().slice(0, 500),
+        category: ["farm", "vegetables", "olive-oil", "poultry"].includes(String(p?.category)) ? String(p.category) : "farm"
+      }));
     }
     const updated = await updateSiteContent(body);
     res.json({ content: updated });

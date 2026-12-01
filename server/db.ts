@@ -33,6 +33,7 @@ export const BASE_SITE_CONTENT: SiteContent = {
   hours_ar: 'الإثنين – السبت: 07:30 – 18:30 · توصيل صباحي طازج يومياً',
   socialInstagram: 'https://www.instagram.com/domaineessaoudi/',
   socialFacebook: 'https://www.facebook.com/profile.php?id=61596964379987',
+  instagramPosts: [],
   emailjsServiceId: '',
   emailjsTemplateId: '',
   emailjsPublicKey: '',
@@ -542,6 +543,7 @@ function normalizeSocialSiteContent(merged: SiteContent): SiteContent {
     socialFacebook: legacyFacebook.has((merged.socialFacebook || '').trim())
       ? BASE_SITE_CONTENT.socialFacebook
       : merged.socialFacebook,
+    instagramPosts: Array.isArray(merged.instagramPosts) ? merged.instagramPosts : [],
     testimonials: [],
   };
 }

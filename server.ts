@@ -719,6 +719,21 @@ app.put('/api/admin/content', requireAdmin, async (req, res) => {
     if (typeof body.email === 'string') {
       body.email = body.email.trim().slice(0, 160);
     }
+    if (Array.isArray(body.instagramPosts)) {
+      body.instagramPosts = body.instagramPosts
+        .slice(0, 40)
+        .map((p: Record<string, unknown>, idx: number) => ({
+          id: String(p?.id || `ig-${Date.now()}-${idx}`).slice(0, 64),
+          postUrl: String(p?.postUrl || 'https://www.instagram.com/domaineessaoudi/').trim().slice(0, 400),
+          imageUrl: String(p?.imageUrl || '').trim().slice(0, 500),
+          caption_fr: String(p?.caption_fr || '').trim().slice(0, 500),
+          caption_en: String(p?.caption_en || p?.caption_fr || '').trim().slice(0, 500),
+          caption_ar: String(p?.caption_ar || p?.caption_fr || '').trim().slice(0, 500),
+          category: ['farm', 'vegetables', 'olive-oil', 'poultry'].includes(String(p?.category))
+            ? String(p.category)
+            : 'farm',
+        }));
+    }
     const updated = await updateSiteContent(body);
     res.json({ content: updated });
   } catch (err) {
