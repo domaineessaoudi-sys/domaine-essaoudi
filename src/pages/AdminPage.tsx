@@ -60,6 +60,7 @@ import {
 } from '../utils/emailjs';
 import { ResilientImage } from '../components/ResilientImage';
 import { AdminSqlEditor } from '../components/AdminSqlEditor';
+import { ScrollToTopButton } from '../components/ScrollToTopButton';
 
 const PRESET_IMAGES = [
   {
@@ -190,6 +191,7 @@ export function AdminPage() {
   // ---- Notification bell state ----
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const adminMainRef = useRef<HTMLElement>(null);
   // Track order IDs we've already seen so we can detect "new" ones
   const [seenOrderIds, setSeenOrderIds] = useState<Set<string>>(() => {
     try {
@@ -1165,7 +1167,10 @@ export function AdminPage() {
           </aside>
 
           {/* Right Main Working Area — only this scrolls */}
-          <main className="flex-1 w-full min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 scroll-smooth">
+          <main
+            ref={adminMainRef}
+            className="flex-1 w-full min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 scroll-smooth"
+          >
             {adminDbError && activeTab !== 'sql' && (
               <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-red-300">
                 <span>{adminDbError}</span>
@@ -3039,6 +3044,7 @@ ALTER TABLE admin_auth
                 </div>
               </div>
             )}
+            <ScrollToTopButton scrollContainerRef={adminMainRef} variant="admin" />
           </main>
         </div>
       </div>

@@ -12,6 +12,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { GalleryPage } from './pages/GalleryPage';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
 
 function AppShell() {
   const { route, toastMessage } = useApp();
@@ -65,6 +66,7 @@ function AppShell() {
 
       {!isAdmin && <Footer />}
       {!isAdmin && <CartDrawer />}
+      {!isAdmin && <ScrollToTopButton variant="storefront" />}
 
       {toastMessage && (
         <div
