@@ -25,6 +25,13 @@ function AppShell() {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
   }, []);
 
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon) {
+      icon.href = isAdmin ? '/admin-favicon.svg' : '/favicon.svg';
+    }
+  }, [isAdmin]);
+
   const renderPage = () => {
     if (route === '/' || route === '') return <HomePage />;
     if (route === '/vegetables') return <VegetablesPage />;
