@@ -13,6 +13,8 @@ import {
   Database,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   Globe,
   LayoutDashboard,
   Lock,
@@ -27,10 +29,12 @@ import {
   Rocket,
   Search,
   Send,
+  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Sliders,
   Sparkles,
+  Sprout,
   Star,
   Sun,
   Trash2,
@@ -167,6 +171,7 @@ export function AdminPage() {
   const [configured, setConfigured] = useState(true);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [currentUsername, setCurrentUsername] = useState<string>(() => {
     return localStorage.getItem('admin_username') || 'Said Essaoudi';
   });
@@ -790,114 +795,215 @@ export function AdminPage() {
 
   if (!adminToken) {
     return (
-      <div className="admin-theme dark min-h-screen flex flex-col bg-[#070E13] text-[#EEF6FA]">
-        {/* Backoffice Clean Header Bar */}
-        <header className="border-b border-[#1E3444] bg-[#0D171F]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center font-bold text-sm shadow-md">
-                DE
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-display font-bold text-sm sm:text-base text-[#EEF6FA]">
+      <div className="admin-theme dark min-h-dvh relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#06121C] via-[#0A2236] to-[#08354D] text-[#EEF6FA]">
+        {/* Subtle Ambient Glows & Bottom-Left Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -end-32 w-[520px] h-[520px] rounded-full bg-cyan-500/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -start-24 text-white/[0.03] select-none"
+        >
+          <Sprout className="w-[380px] h-[380px] -rotate-12" />
+        </div>
+
+        {/* Top Bar with Quick Website Link */}
+        <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-5 flex items-center justify-end">
+          <button
+            type="button"
+            onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] text-[#E2EFF7] backdrop-blur-md transition-colors"
+            title="Retourner au site public"
+          >
+            <Globe className="w-4 h-4 text-[#67D4F8]" />
+            <span>Voir web site</span>
+          </button>
+        </header>
+
+        {/* Main Split Content */}
+        <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-8 lg:py-12">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column: Brand + Headline + 3 Feature Cards */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Brand Lockup */}
+              <div className="inline-flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                  <Sprout className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="leading-none">
+                  <div className="font-display font-extrabold text-xl tracking-tight text-white">
                     Domaine Essaoudi
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                    Backoffice
-                  </span>
+                  </div>
+                  <div className="text-[10px] font-bold tracking-[0.22em] text-[#7CCCE8] uppercase mt-1">
+                    BACKOFFICE · CHAOUIA
+                  </div>
+                </div>
+              </div>
+
+              {/* Hero Title */}
+              <div className="space-y-3">
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.12] tracking-tight text-white">
+                  La gestion du domaine,{' '}
+                  <span className="text-[#67D4F8]">suivie de bout en bout.</span>
+                </h1>
+                <p className="text-sm sm:text-base text-[#A8C4D4] leading-relaxed max-w-md">
+                  Produits du terroir, commandes clients, livraisons au Maroc et contenu du site sur une seule plateforme.
+                </p>
+              </div>
+
+              {/* 3 Glass Feature Cards */}
+              <div className="space-y-3 pt-1 max-w-md">
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                    <Package className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-white">
+                      Catalogue &amp; Stocks unifiés
+                    </div>
+                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                      Légumes bio, huile d’olive Haouzia et poulet Beldi gérés en direct avec suivi du stock.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                    <Truck className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-white">
+                      Commandes &amp; Livraison Maroc
+                    </div>
+                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                      Suivez chaque commande en temps réel et ajustez les frais ou la livraison gratuite par ville.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-white">
+                      Accès sécurisé
+                    </div>
+                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                      Authentification par profil administrateur et session chiffrée pour protéger vos données.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#1E3444] bg-[#12222B] text-[#EEF6FA] hover:bg-[#162833] transition-colors"
-                title="Retourner au site public"
-              >
-                <Globe className="w-4 h-4 text-[#38BDF8]" />
-                <span>Voir web site</span>
-              </button>
+            {/* Right Column: Login Card */}
+            <div className="lg:col-span-6 flex justify-center lg:justify-end">
+              <div className="w-full max-w-md bg-[#0B1622]/90 backdrop-blur-md rounded-2xl border border-white/[0.09] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-6">
+                <div className="pb-4 border-b border-white/[0.07]">
+                  <h2 className="font-display text-xl font-bold text-white">
+                    {configured ? 'Connexion' : t.admin.claimTitle}
+                  </h2>
+                  <p className="text-xs text-[#8AA4B4] mt-1">
+                    {configured
+                      ? 'Connectez-vous à votre espace d’administration.'
+                      : t.admin.claimSubtitle}
+                  </p>
+                </div>
+
+                {authError && (
+                  <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/80 text-red-200 text-xs font-medium">
+                    {authError}
+                  </div>
+                )}
+
+                <form onSubmit={handleAuthSubmit} className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="admin-email"
+                      className="block text-xs font-semibold text-[#9CB7C7] mb-1.5"
+                    >
+                      Identifiant (Email ou nom)
+                    </label>
+                    <div className="relative">
+                      <User
+                        className="w-4 h-4 text-[#648496] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="admin-email"
+                        type="text"
+                        autoComplete="username"
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        className="w-full ps-10 pe-3.5 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-[#38BDF8] placeholder:text-[#4A6878]"
+                        placeholder="domaineessaoudi@gmail.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="admin-password"
+                      className="block text-xs font-semibold text-[#9CB7C7] mb-1.5"
+                    >
+                      Mot de passe
+                    </label>
+                    <div className="relative">
+                      <Lock
+                        className="w-4 h-4 text-[#648496] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="admin-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoComplete={configured ? 'current-password' : 'new-password'}
+                        value={passwordInput}
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        className="w-full ps-10 pe-10 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-[#38BDF8] placeholder:text-[#4A6878]"
+                        placeholder={configured ? 'Mot de passe' : 'Minimum 6 caractères'}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-[#648496] hover:text-[#9CB7C7] transition-colors p-0.5"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={authSubmitting}
+                    className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-[#10496B] via-[#0284C7] to-[#22D3EE] hover:brightness-110 disabled:opacity-60 text-white text-sm font-semibold transition-all shadow-lg shadow-cyan-500/20 inline-flex items-center justify-center gap-2 mt-2"
+                  >
+                    <span>
+                      {authSubmitting
+                        ? t.common.loading
+                        : configured
+                          ? 'Connexion'
+                          : t.admin.claimBtn}
+                    </span>
+                    {!authSubmitting && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
-        </header>
+        </main>
 
-        <div className="flex-1 flex items-center justify-center p-4 py-16 sm:py-24">
-          <div className="max-w-md w-full bg-[#12222B] rounded-2xl border border-[#1E3444] p-6 sm:p-8 space-y-6 shadow-xl">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0">
-                <Lock className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h1 className="font-display text-xl font-semibold text-[#EEF6FA]">
-                  {configured ? t.admin.loginTitle : t.admin.claimTitle}
-                </h1>
-                <p className="text-xs text-[#7A98A8] mt-0.5">
-                  {configured ? t.admin.loginSubtitle : t.admin.claimSubtitle}
-                </p>
-              </div>
-            </div>
-
-            {authError && (
-              <div className="p-3 rounded-lg bg-red-950/60 border border-red-800 text-red-200 text-xs font-medium">
-                {authError}
-              </div>
-            )}
-
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="admin-email"
-                  className="block text-xs font-semibold text-[#8AA4B4] mb-1.5"
-                >
-                  Email ou nom d'utilisateur
-                </label>
-                <input
-                  id="admin-email"
-                  type="text"
-                  autoComplete="username"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-sky-500 placeholder:text-[#374F5E]"
-                  placeholder="ex: domaineessaoudi@gmail.com"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-password"
-                  className="block text-xs font-semibold text-[#8AA4B4] mb-1.5"
-                >
-                  {t.admin.passwordLabel}
-                </label>
-                <input
-                  id="admin-password"
-                  type="password"
-                  required
-                  autoComplete={configured ? 'current-password' : 'new-password'}
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-sky-500"
-                  placeholder={configured ? '••••••••' : 'Minimum 6 characters'}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={authSubmitting}
-                className="w-full py-3 px-4 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-md shadow-sky-600/30"
-              >
-                {authSubmitting
-                  ? t.common.loading
-                  : configured
-                    ? t.admin.loginBtn
-                    : t.admin.claimBtn}
-              </button>
-            </form>
-          </div>
-        </div>
+        {/* Bottom Copyright */}
+        <footer className="relative z-10 py-4 text-center text-[11px] text-[#7A98A8]">
+          © 2026 Domaine Essaoudi · Portail Administration
+        </footer>
       </div>
     );
   }
