@@ -824,75 +824,73 @@ export function AdminPage() {
         {/* Main Split Content */}
         <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-8 lg:py-12">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Column: Brand + Headline + 3 Feature Cards */}
+            {/* Left Column: Editorial Farm Showcase & Photo Bento */}
             <div className="lg:col-span-6 space-y-6">
               {/* Brand Lockup */}
               <div className="inline-flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2E9B58] to-[#1B6B3A] border border-white/20 text-white flex items-center justify-center shadow-lg shadow-black/25 shrink-0">
-                  <Sprout className="w-5 h-5" aria-hidden="true" />
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E9B58] to-[#1B6B3A] border border-[#F5B731]/40 text-white flex items-center justify-center shadow-lg shadow-black/30 shrink-0">
+                  <Sprout className="w-5 h-5 text-[#F5B731]" aria-hidden="true" />
                 </div>
                 <div className="leading-none">
                   <div className="font-display font-extrabold text-xl tracking-tight text-white">
                     Domaine Essaoudi
                   </div>
-                  <div className="text-[10px] font-bold tracking-[0.22em] text-[#86EFAC] uppercase mt-1">
-                    BACKOFFICE · CHAOUIA
+                  <div className="text-[10px] font-bold tracking-[0.22em] text-[#F5B731] uppercase mt-1">
+                    CHAOUIA · TERROIR MAROCAIN
                   </div>
                 </div>
               </div>
 
               {/* Hero Title */}
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.12] tracking-tight text-white">
-                  La gestion du domaine,{' '}
-                  <span className="text-[#86EFAC]">suivie de bout en bout.</span>
+                  Terroir marocain,{' '}
+                  <span className="text-[#F5B731]">piloté en direct.</span>
                 </h1>
                 <p className="text-sm sm:text-base text-[#C6E6D2] leading-relaxed max-w-md">
-                  Produits du terroir, commandes clients, livraisons au Maroc et contenu du site sur une seule plateforme.
+                  Centralisez vos récoltes, commandes clients et livraisons partout au Maroc depuis un seul espace.
                 </p>
               </div>
 
-              {/* 3 Glass Feature Cards */}
-              <div className="space-y-3 pt-1 max-w-md">
-                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
-                    <Package className="w-4 h-4" aria-hidden="true" />
+              {/* Visual Farm Showcase Card */}
+              <div className="max-w-md rounded-2xl border border-white/15 bg-black/25 backdrop-blur-sm overflow-hidden shadow-2xl">
+                <div className="relative h-44 sm:h-48 w-full overflow-hidden">
+                  <ResilientImage
+                    src="/src/assets/images/hero_moroccan_farm_1795435653916.jpg"
+                    alt="Domaine Essaoudi Chaouia"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#06180E] via-[#06180E]/35 to-transparent" />
+                  <div className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                    <span className="w-2 h-2 rounded-full bg-[#34D399] animate-pulse" />
+                    <span>Berrechid · En ligne</span>
                   </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-white">
-                      Catalogue &amp; Stocks unifiés
-                    </div>
-                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
-                      Légumes bio, huile d’olive Haouzia et poulet Beldi gérés en direct avec suivi du stock.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
-                    <Truck className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-white">
-                      Commandes &amp; Livraison Maroc
-                    </div>
-                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
-                      Suivez chaque commande en temps réel et ajustez les frais ou la livraison gratuite par ville.
-                    </p>
+                  <div className="absolute bottom-3 inset-x-4 flex flex-wrap gap-1.5">
+                    <span className="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                      Légumes Bio
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                      Huile Haouzia
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                      Poulet Beldi
+                    </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                {/* 3 Compact Stat Columns */}
+                <div className="grid grid-cols-3 divide-x divide-white/10 bg-[#06180E]/80 px-2 py-3 text-center">
+                  <div>
+                    <div className="font-display text-sm font-extrabold text-[#F5B731]">100%</div>
+                    <div className="text-[10px] text-[#A5C9B3] mt-0.5">Naturel</div>
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm font-bold text-white">
-                      Accès sécurisé
-                    </div>
-                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
-                      Authentification par profil administrateur et session chiffrée pour protéger vos données.
-                    </p>
+                    <div className="font-display text-sm font-extrabold text-white">24h–48h</div>
+                    <div className="text-[10px] text-[#A5C9B3] mt-0.5">Maroc</div>
+                  </div>
+                  <div>
+                    <div className="font-display text-sm font-extrabold text-[#6EE7B7]">SSL</div>
+                    <div className="text-[10px] text-[#A5C9B3] mt-0.5">Sécurisé</div>
                   </div>
                 </div>
               </div>
