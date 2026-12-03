@@ -795,15 +795,15 @@ export function AdminPage() {
 
   if (!adminToken) {
     return (
-      <div className="admin-theme dark min-h-dvh relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#06121C] via-[#0A2236] to-[#08354D] text-[#EEF6FA]">
+      <div className="admin-theme dark min-h-dvh relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#071D11] via-[#0E3B22] to-[#1B6B3A] text-[#EEF6FA]">
         {/* Subtle Ambient Glows & Bottom-Left Watermark */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 -end-32 w-[520px] h-[520px] rounded-full bg-cyan-500/10 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-32 w-[520px] h-[520px] rounded-full bg-[#34D399]/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -start-24 text-white/[0.03] select-none"
+          className="pointer-events-none absolute -bottom-24 -start-24 text-white/[0.04] select-none"
         >
           <Sprout className="w-[380px] h-[380px] -rotate-12" />
         </div>
@@ -813,10 +813,10 @@ export function AdminPage() {
           <button
             type="button"
             onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] text-[#E2EFF7] backdrop-blur-md transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-white backdrop-blur-md transition-colors"
             title="Retourner au site public"
           >
-            <Globe className="w-4 h-4 text-[#67D4F8]" />
+            <Globe className="w-4 h-4 text-[#6EE7B7]" />
             <span>Voir web site</span>
           </button>
         </header>
@@ -828,14 +828,14 @@ export function AdminPage() {
             <div className="lg:col-span-6 space-y-6">
               {/* Brand Lockup */}
               <div className="inline-flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2E9B58] to-[#1B6B3A] border border-white/20 text-white flex items-center justify-center shadow-lg shadow-black/25 shrink-0">
                   <Sprout className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="leading-none">
                   <div className="font-display font-extrabold text-xl tracking-tight text-white">
                     Domaine Essaoudi
                   </div>
-                  <div className="text-[10px] font-bold tracking-[0.22em] text-[#7CCCE8] uppercase mt-1">
+                  <div className="text-[10px] font-bold tracking-[0.22em] text-[#86EFAC] uppercase mt-1">
                     BACKOFFICE · CHAOUIA
                   </div>
                 </div>
@@ -845,52 +845,52 @@ export function AdminPage() {
               <div className="space-y-3">
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.12] tracking-tight text-white">
                   La gestion du domaine,{' '}
-                  <span className="text-[#67D4F8]">suivie de bout en bout.</span>
+                  <span className="text-[#86EFAC]">suivie de bout en bout.</span>
                 </h1>
-                <p className="text-sm sm:text-base text-[#A8C4D4] leading-relaxed max-w-md">
+                <p className="text-sm sm:text-base text-[#C6E6D2] leading-relaxed max-w-md">
                   Produits du terroir, commandes clients, livraisons au Maroc et contenu du site sur une seule plateforme.
                 </p>
               </div>
 
               {/* 3 Glass Feature Cards */}
               <div className="space-y-3 pt-1 max-w-md">
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
                     <Package className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-bold text-white">
                       Catalogue &amp; Stocks unifiés
                     </div>
-                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
                       Légumes bio, huile d’olive Haouzia et poulet Beldi gérés en direct avec suivi du stock.
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
                     <Truck className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-bold text-white">
                       Commandes &amp; Livraison Maroc
                     </div>
-                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
                       Suivez chaque commande en temps réel et ajustez les frais ou la livraison gratuite par ville.
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/20 text-[#67D4F8] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="rounded-xl border border-white/[0.1] bg-black/20 backdrop-blur-xs px-4 py-3.5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#1B6B3A]/60 border border-[#6EE7B7]/25 text-[#86EFAC] flex items-center justify-center shrink-0 mt-0.5">
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-bold text-white">
                       Accès sécurisé
                     </div>
-                    <p className="text-xs text-[#95B3C4] leading-relaxed mt-0.5">
+                    <p className="text-xs text-[#B5D8C3] leading-relaxed mt-0.5">
                       Authentification par profil administrateur et session chiffrée pour protéger vos données.
                     </p>
                   </div>
@@ -900,12 +900,12 @@ export function AdminPage() {
 
             {/* Right Column: Login Card */}
             <div className="lg:col-span-6 flex justify-center lg:justify-end">
-              <div className="w-full max-w-md bg-[#0B1622]/90 backdrop-blur-md rounded-2xl border border-white/[0.09] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-6">
-                <div className="pb-4 border-b border-white/[0.07]">
+              <div className="w-full max-w-md bg-[#06180E]/90 backdrop-blur-md rounded-2xl border border-white/[0.12] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-6">
+                <div className="pb-4 border-b border-white/[0.08]">
                   <h2 className="font-display text-xl font-bold text-white">
                     {configured ? 'Connexion' : t.admin.claimTitle}
                   </h2>
-                  <p className="text-xs text-[#8AA4B4] mt-1">
+                  <p className="text-xs text-[#A5C9B3] mt-1">
                     {configured
                       ? 'Connectez-vous à votre espace d’administration.'
                       : t.admin.claimSubtitle}
@@ -922,13 +922,13 @@ export function AdminPage() {
                   <div>
                     <label
                       htmlFor="admin-email"
-                      className="block text-xs font-semibold text-[#9CB7C7] mb-1.5"
+                      className="block text-xs font-semibold text-[#B5D8C3] mb-1.5"
                     >
                       Identifiant (Email ou nom)
                     </label>
                     <div className="relative">
                       <User
-                        className="w-4 h-4 text-[#648496] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        className="w-4 h-4 text-[#6D997F] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         aria-hidden="true"
                       />
                       <input
@@ -937,7 +937,7 @@ export function AdminPage() {
                         autoComplete="username"
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
-                        className="w-full ps-10 pe-3.5 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-[#38BDF8] placeholder:text-[#4A6878]"
+                        className="w-full ps-10 pe-3.5 py-2.5 text-sm rounded-lg border border-[#1E4B31] bg-[#0B151C] text-white focus:outline-none focus:border-[#34D399] placeholder:text-[#4F755F]"
                         placeholder="domaineessaoudi@gmail.com"
                       />
                     </div>
@@ -946,13 +946,13 @@ export function AdminPage() {
                   <div>
                     <label
                       htmlFor="admin-password"
-                      className="block text-xs font-semibold text-[#9CB7C7] mb-1.5"
+                      className="block text-xs font-semibold text-[#B5D8C3] mb-1.5"
                     >
                       Mot de passe
                     </label>
                     <div className="relative">
                       <Lock
-                        className="w-4 h-4 text-[#648496] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        className="w-4 h-4 text-[#6D997F] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         aria-hidden="true"
                       />
                       <input
@@ -962,14 +962,14 @@ export function AdminPage() {
                         autoComplete={configured ? 'current-password' : 'new-password'}
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
-                        className="w-full ps-10 pe-10 py-2.5 text-sm rounded-lg border border-[#1E3444] bg-[#0B151C] text-white focus:outline-none focus:border-[#38BDF8] placeholder:text-[#4A6878]"
+                        className="w-full ps-10 pe-10 py-2.5 text-sm rounded-lg border border-[#1E4B31] bg-[#0B151C] text-white focus:outline-none focus:border-[#34D399] placeholder:text-[#4F755F]"
                         placeholder={configured ? 'Mot de passe' : 'Minimum 6 caractères'}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        className="absolute end-3 top-1/2 -translate-y-1/2 text-[#648496] hover:text-[#9CB7C7] transition-colors p-0.5"
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-[#6D997F] hover:text-[#B5D8C3] transition-colors p-0.5"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -983,7 +983,7 @@ export function AdminPage() {
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-[#10496B] via-[#0284C7] to-[#22D3EE] hover:brightness-110 disabled:opacity-60 text-white text-sm font-semibold transition-all shadow-lg shadow-cyan-500/20 inline-flex items-center justify-center gap-2 mt-2"
+                    className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-[#0E3B22] via-[#1B6B3A] to-[#2AA05A] hover:brightness-110 disabled:opacity-60 text-white text-sm font-semibold transition-all shadow-lg shadow-[#1B6B3A]/40 inline-flex items-center justify-center gap-2 mt-2"
                   >
                     <span>
                       {authSubmitting
@@ -1001,7 +1001,7 @@ export function AdminPage() {
         </main>
 
         {/* Bottom Copyright */}
-        <footer className="relative z-10 py-4 text-center text-[11px] text-[#7A98A8]">
+        <footer className="relative z-10 py-4 text-center text-[11px] text-[#9AC4AB]">
           © 2026 Domaine Essaoudi · Portail Administration
         </footer>
       </div>
