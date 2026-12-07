@@ -7,8 +7,6 @@ import type {
   Product,
   ProductCategory,
   SiteContent,
-  WhatsAppCampaign,
-  WhatsAppTemplate,
 } from '../src/types';
 import { buildSupabaseRestHeaders, sanitizeDatabaseError } from '../src/utils/supabaseSql';
 import { getStoredSupabaseConfig } from './runtimeStore';
@@ -965,108 +963,4 @@ export async function getAdminStats(): Promise<AdminStats> {
     categoryCounts,
     recentOrders: orders.slice(0, 5),
   };
-}
-
-// ─────────────────────────────────────────────────────────────
-// WhatsApp Manual Campaigns & Templates (stored in Supabase site_content)
-// ─────────────────────────────────────────────────────────────
-
-async function readSiteContentJsonArray<T>(key: string): Promise<T[]> {
-  const cfg = getStoredSupabaseConfig();
-  if (cfg.postgresUri) {
-    try {
-      const rows = await withPg(async (client) => {
-        const r = await client.query('SELECT value_json FROM public.site_content WHERE key = $1', [key]);
-        return r.rows;
-      });
-      if (rows.length > 0) {
-        const parsed = parseJsonField<unknown>(rows[0].value_json, []);
-        return Array.isArray(parsed) ? (parsed as T[]) : [];
-      }
-    } catch {
-      // fallback to REST
-    }
-  }
-  if (cfg.projectUrl && (cfg.serviceRoleKey || cfg.anonKey)) {
-    const res = await supabaseRest(`site_content?key=eq.${encodeURIComponent(key)}&select=value_json&limit=1`, {
-      requireServiceRole: true,
-    });
-    if (res.ok && Array.isArray(res.data) && res.data[0]) {
-      const parsed = parseJsonField<unknown>((res.data[0] as Record<string, unknown>).value_json, []);
-      return Array.isArray(parsed) ? (parsed as T[]) : [];
-    }
-  }
-  return [];
-}
-
-async function writeSiteContentJsonArray<T>(key: string, items: T[]): Promise<T[]> {
-  const now = new Date().toISOString();
-  const cfg = getStoredSupabaseConfig();
-  if (cfg.postgresUri) {
-    await withPg(async (client) => {
-      await client.query(
-        `INSERT INTO public.site_content (key, value_json, updated_at)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (key) DO UPDATE SET value_json = EXCLUDED.value_json, updated_at = EXCLUDED.updated_at`,
-        [key, JSON.stringify(items), now]
-      );
-    });
-    return items;
-  }
-
-  const res = await supabaseRest('site_content?on_conflict=key', {
-    method: 'POST',
-    prefer: 'resolution=merge-duplicates,return=representation',
-    requireServiceRole: true,
-    body: {
-      key,
-      value_json: items,
-      updated_at: now,
-    },
-  });
-  if (!res.ok) {
-    throw formatSupabaseError(`Échec sauvegarde ${key} sur Supabase`, res.status, res.errorText);
-  }
-  return items;
-}
-
-export async function listWhatsAppCampaigns(): Promise<WhatsAppCampaign[]> {
-  const list = await readSiteContentJsonArray<WhatsAppCampaign>('whatsapp_campaigns');
-  return list.sort((a, b) => (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt));
-}
-
-export async function saveWhatsAppCampaign(campaign: WhatsAppCampaign): Promise<WhatsAppCampaign> {
-  const list = await readSiteContentJsonArray<WhatsAppCampaign>('whatsapp_campaigns');
-  const idx = list.findIndex((c) => c.id === campaign.id);
-  const next = idx >= 0 ? list.map((c) => (c.id === campaign.id ? campaign : c)) : [campaign, ...list];
-  await writeSiteContentJsonArray('whatsapp_campaigns', next.slice(0, 100));
-  return campaign;
-}
-
-export async function deleteWhatsAppCampaign(id: string): Promise<boolean> {
-  const list = await readSiteContentJsonArray<WhatsAppCampaign>('whatsapp_campaigns');
-  const filtered = list.filter((c) => c.id !== id);
-  if (filtered.length === list.length) return false;
-  await writeSiteContentJsonArray('whatsapp_campaigns', filtered);
-  return true;
-}
-
-export async function listWhatsAppTemplates(): Promise<WhatsAppTemplate[]> {
-  return readSiteContentJsonArray<WhatsAppTemplate>('whatsapp_templates');
-}
-
-export async function saveWhatsAppTemplate(template: WhatsAppTemplate): Promise<WhatsAppTemplate> {
-  const list = await readSiteContentJsonArray<WhatsAppTemplate>('whatsapp_templates');
-  const idx = list.findIndex((t) => t.id === template.id);
-  const next = idx >= 0 ? list.map((t) => (t.id === template.id ? template : t)) : [template, ...list];
-  await writeSiteContentJsonArray('whatsapp_templates', next.slice(0, 50));
-  return template;
-}
-
-export async function deleteWhatsAppTemplate(id: string): Promise<boolean> {
-  const list = await readSiteContentJsonArray<WhatsAppTemplate>('whatsapp_templates');
-  const filtered = list.filter((t) => t.id !== id);
-  if (filtered.length === list.length) return false;
-  await writeSiteContentJsonArray('whatsapp_templates', filtered);
-  return true;
 }

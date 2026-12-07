@@ -9,18 +9,12 @@ import {
   createProduct,
   deleteOrder,
   deleteProduct,
-  deleteWhatsAppCampaign,
-  deleteWhatsAppTemplate,
   getAdminStats,
   getProductByIdOrSlug,
   getSiteContent,
   listContactMessages,
   listOrders,
   listProducts,
-  listWhatsAppCampaigns,
-  listWhatsAppTemplates,
-  saveWhatsAppCampaign,
-  saveWhatsAppTemplate,
   updateContactMessageStatus,
   updateOrderEmailStatus,
   updateOrderStatus,
@@ -1015,74 +1009,6 @@ app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
 });
 
 // Protected Supabase & SQL Editor Routes
-app.get('/api/admin/whatsapp/campaigns', requireAdmin, async (_req, res) => {
-  try {
-    const campaigns = await listWhatsAppCampaigns();
-    res.json({ campaigns });
-  } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Unable to load campaigns.' });
-  }
-});
-
-app.post('/api/admin/whatsapp/campaigns', requireAdmin, async (req, res) => {
-  try {
-    const b = req.body || {};
-    if (!b.id || !b.name || !Array.isArray(b.contacts)) {
-      res.status(400).json({ error: 'Invalid campaign payload.' });
-      return;
-    }
-    const saved = await saveWhatsAppCampaign(b);
-    res.json({ campaign: saved });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to save campaign.' });
-  }
-});
-
-app.delete('/api/admin/whatsapp/campaigns/:id', requireAdmin, async (req, res) => {
-  try {
-    const ok = await deleteWhatsAppCampaign(req.params.id);
-    res.json({ ok });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to delete campaign.' });
-  }
-});
-
-app.get('/api/admin/whatsapp/templates', requireAdmin, async (_req, res) => {
-  try {
-    const templates = await listWhatsAppTemplates();
-    res.json({ templates });
-  } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Unable to load templates.' });
-  }
-});
-
-app.post('/api/admin/whatsapp/templates', requireAdmin, async (req, res) => {
-  try {
-    const b = req.body || {};
-    if (!b.id || !b.title || !b.content) {
-      res.status(400).json({ error: 'Title and content are required.' });
-      return;
-    }
-    const saved = await saveWhatsAppTemplate({
-      id: String(b.id),
-      title: String(b.title).trim().slice(0, 100),
-      content: String(b.content).slice(0, 2000),
-      createdAt: String(b.createdAt || new Date().toISOString()),
-    });
-    res.json({ template: saved });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to save template.' });
-  }
-});
-
-app.delete('/api/admin/whatsapp/templates/:id', requireAdmin, async (req, res) => {
-  try {
-    const ok = await deleteWhatsAppTemplate(req.params.id);
-    res.json({ ok });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to delete template.' });
-  }
-});
 app.get('/api/admin/supabase/config', requireAdmin, (_req, res) => {
   res.json({ supabase: getPublicSupabaseStatus() });
 });
