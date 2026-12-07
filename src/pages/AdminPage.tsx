@@ -66,7 +66,6 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import { AdminSqlEditor } from '../components/AdminSqlEditor';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
-import { AdminMessengerInbox } from '../components/AdminMessengerInbox';
 
 const PRESET_IMAGES = [
   {
@@ -87,7 +86,7 @@ const PRESET_IMAGES = [
   },
 ];
 
-type AdminTab = 'overview' | 'products' | 'orders' | 'messenger' | 'content' | 'sql' | 'users';
+type AdminTab = 'overview' | 'products' | 'orders' | 'content' | 'sql' | 'users';
 
 interface EmailStatusInfo {
   configured: boolean;
@@ -1035,9 +1034,7 @@ export function AdminPage() {
                   ? 'PRODUITS'
                   : activeTab === 'orders'
                     ? 'COMMANDES'
-                    : activeTab === 'messenger'
-                      ? 'MESSENGER INBOX'
-                      : activeTab === 'content'
+                    : activeTab === 'content'
                       ? 'CONTENU'
                       : activeTab === 'users'
                         ? 'UTILISATEURS'
@@ -1237,13 +1234,12 @@ export function AdminPage() {
         {/* Body Section: Left Pill Sidebar (full-height) + Scrollable Main Content */}
         <div className="flex flex-col md:flex-row flex-1 overflow-hidden gap-0">
           {/* Left Vertical Pill Sidebar (6-col bar on mobile, vertical rail on md+) */}
-          <aside className="w-full md:w-28 md:h-full bg-[#12222B] md:rounded-none md:rounded-bl-[32px] border-b md:border-b-0 md:border-r border-[#1E3444] px-2 py-2 sm:p-3 md:py-8 md:px-4 grid grid-cols-7 md:flex md:flex-col items-center md:justify-start gap-1 sm:gap-2 md:gap-5 shrink-0 shadow-lg z-30 overflow-x-hidden md:overflow-y-auto no-scrollbar">
+          <aside className="w-full md:w-28 md:h-full bg-[#12222B] md:rounded-none md:rounded-bl-[32px] border-b md:border-b-0 md:border-r border-[#1E3444] px-2 py-2 sm:p-3 md:py-8 md:px-4 grid grid-cols-6 md:flex md:flex-col items-center md:justify-start gap-1 sm:gap-2 md:gap-6 shrink-0 shadow-lg z-30 overflow-x-hidden md:overflow-y-auto no-scrollbar">
             {(
               [
                 { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
                 { key: 'products', label: 'Produits', icon: Package },
                 { key: 'orders', label: 'Commandes', icon: ShoppingCart },
-                { key: 'messenger', label: 'Messenger', icon: MessageCircle },
                 { key: 'content', label: 'Contenu', icon: Sliders },
                 { key: 'users', label: 'Users', icon: Users },
                 { key: 'sql', label: 'Supabase', icon: Database },
@@ -3222,11 +3218,6 @@ export function AdminPage() {
                   )}
                 </div>
               </div>
-            )}
-
-            {/* MESSENGER INBOX TAB */}
-            {activeTab === 'messenger' && (
-              <AdminMessengerInbox adminToken={adminToken} showToast={showToast} />
             )}
 
             {/* SQL EDITOR & SUPABASE TAB */}
