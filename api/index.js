@@ -3,7 +3,7 @@ import "dotenv/config";
 import express from "express";
 import fs2 from "node:fs";
 import path2 from "node:path";
-import crypto3 from "node:crypto";
+import crypto4 from "node:crypto";
 
 // server/db.ts
 import crypto from "node:crypto";
@@ -2183,6 +2183,277 @@ async function exportSupabaseFullSql() {
   return buildSupabaseFullSql(products, siteContent);
 }
 
+// server/messenger.ts
+import crypto3 from "node:crypto";
+var GRAPH_VERSION = "v21.0";
+var META_GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
+function getMetaConfig() {
+  const appId = (process.env.META_APP_ID || "").trim();
+  const appSecret = (process.env.META_APP_SECRET || "").trim();
+  const verifyToken = (process.env.META_VERIFY_TOKEN || "").trim();
+  const encryptionKey = (process.env.TOKEN_ENCRYPTION_KEY || process.env.SESSION_SECRET || appSecret || "domaine-essaoudi-messenger-key-2026").trim();
+  return {
+    appId,
+    appSecret,
+    verifyToken,
+    encryptionKey,
+    oauthConfigured: Boolean(appId && appSecret),
+    webhookConfigured: Boolean(appSecret && verifyToken)
+  };
+}
+function deriveAesKey(secret) {
+  return crypto3.createHash("sha256").update(secret).digest();
+}
+function encryptPageToken(plainText) {
+  const { encryptionKey } = getMetaConfig();
+  const key = deriveAesKey(encryptionKey);
+  const iv = crypto3.randomBytes(12);
+  const cipher = crypto3.createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(plainText, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, encrypted]).toString("base64");
+}
+function decryptPageToken(cipherBase64) {
+  const { encryptionKey } = getMetaConfig();
+  const key = deriveAesKey(encryptionKey);
+  const buf = Buffer.from(cipherBase64, "base64");
+  const iv = buf.subarray(0, 12);
+  const tag = buf.subarray(12, 28);
+  const encrypted = buf.subarray(28);
+  const decipher = crypto3.createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
+}
+async function messengerRest(pathWithQuery, options = {}) {
+  const cfg = getStoredSupabaseConfig();
+  if (!cfg.projectUrl || !cfg.serviceRoleKey) {
+    throw new Error("Supabase Project URL ou cl\xE9 secr\xE8te (service_role) manquante.");
+  }
+  const extra = {};
+  if (options.body !== void 0) extra["Content-Type"] = "application/json";
+  if (options.prefer) extra.Prefer = options.prefer;
+  const res = await fetch(`${cfg.projectUrl}/rest/v1/${pathWithQuery}`, {
+    method: options.method || "GET",
+    headers: buildSupabaseRestHeaders(cfg.serviceRoleKey, extra),
+    body: options.body !== void 0 ? JSON.stringify(options.body) : void 0,
+    signal: AbortSignal.timeout(1e4)
+  });
+  const text = await res.text().catch(() => "");
+  let parsed = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = text;
+    }
+  }
+  if (!res.ok) {
+    throw new Error(sanitizeDatabaseError(text || `Supabase HTTP ${res.status}`));
+  }
+  return parsed;
+}
+function buildMetaOAuthUrl(redirectUri, state) {
+  const { appId } = getMetaConfig();
+  if (!appId) {
+    throw new Error("META_APP_ID non configur\xE9 dans les variables environnement.");
+  }
+  const params = new URLSearchParams({
+    client_id: appId,
+    redirect_uri: redirectUri,
+    state,
+    scope: "pages_show_list,pages_messaging,pages_manage_metadata",
+    response_type: "code"
+  });
+  return `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${params.toString()}`;
+}
+async function exchangeMetaOAuthCode(code, redirectUri) {
+  const { appId, appSecret } = getMetaConfig();
+  if (!appId || !appSecret) {
+    throw new Error("META_APP_ID et META_APP_SECRET requis.");
+  }
+  const tokenParams = new URLSearchParams({
+    client_id: appId,
+    redirect_uri: redirectUri,
+    client_secret: appSecret,
+    code
+  });
+  const tokenRes = await fetch(`${META_GRAPH_BASE}/oauth/access_token?${tokenParams.toString()}`);
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData.access_token) {
+    throw new Error(tokenData.error?.message || "\xC9chec \xE9change OAuth Meta.");
+  }
+  const pagesRes = await fetch(
+    `${META_GRAPH_BASE}/me/accounts?fields=id,name,access_token,picture{url}&access_token=${encodeURIComponent(tokenData.access_token)}`
+  );
+  const pagesData = await pagesRes.json();
+  if (!pagesRes.ok || !Array.isArray(pagesData.data)) {
+    throw new Error(pagesData.error?.message || "Impossible de r\xE9cup\xE9rer vos Pages Facebook.");
+  }
+  return pagesData.data.map((p) => ({
+    id: p.id,
+    name: p.name,
+    access_token: p.access_token,
+    pictureUrl: p.picture?.data?.url || ""
+  }));
+}
+async function getActiveFacebookConnection() {
+  try {
+    const rows = await messengerRest(
+      "facebook_connections?select=id,page_id,page_name,connected_at,connection_status&order=connected_at.desc&limit=1"
+    );
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
+  }
+}
+async function connectFacebookPage(input) {
+  await fetch(
+    `${META_GRAPH_BASE}/${encodeURIComponent(input.pageId)}/subscribed_apps?subscribed_fields=messages,messaging_postbacks,message_deliveries,message_reads&access_token=${encodeURIComponent(input.pageAccessToken)}`,
+    { method: "POST" }
+  ).catch(() => {
+  });
+  const encrypted = encryptPageToken(input.pageAccessToken);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const saved = await messengerRest(
+    "facebook_connections?on_conflict=page_id",
+    {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: {
+        user_id: "admin",
+        page_id: input.pageId,
+        page_name: input.pageName,
+        page_access_token: encrypted,
+        connected_at: now,
+        connection_status: "connected",
+        updated_at: now
+      }
+    }
+  );
+  return saved[0];
+}
+async function disconnectFacebookPage(pageId) {
+  await messengerRest(`facebook_connections?page_id=eq.${encodeURIComponent(pageId)}`, {
+    method: "PATCH",
+    body: { connection_status: "disconnected", updated_at: (/* @__PURE__ */ new Date()).toISOString() }
+  });
+}
+async function listMessengerConversations() {
+  return messengerRest(
+    "messenger_conversations?select=*&order=last_message_at.desc&limit=100"
+  );
+}
+async function listConversationMessages(conversationId) {
+  await messengerRest(
+    `messenger_conversations?id=eq.${encodeURIComponent(conversationId)}`,
+    {
+      method: "PATCH",
+      body: { unread_count: 0, updated_at: (/* @__PURE__ */ new Date()).toISOString() }
+    }
+  ).catch(() => {
+  });
+  await messengerRest(
+    `messenger_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&is_read=eq.false`,
+    {
+      method: "PATCH",
+      body: { is_read: true }
+    }
+  ).catch(() => {
+  });
+  return messengerRest(
+    `messenger_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&select=*&order=created_at.asc&limit=200`
+  );
+}
+async function updateConversationNotes(conversationId, notes) {
+  const rows = await messengerRest(
+    `messenger_conversations?id=eq.${encodeURIComponent(conversationId)}`,
+    {
+      method: "PATCH",
+      prefer: "return=representation",
+      body: { customer_notes: notes.slice(0, 2e3), updated_at: (/* @__PURE__ */ new Date()).toISOString() }
+    }
+  );
+  return rows[0] || null;
+}
+async function sendMessengerReply(input) {
+  const convRows = await messengerRest(
+    `messenger_conversations?id=eq.${encodeURIComponent(input.conversationId)}&select=*&limit=1`
+  );
+  const conv = convRows[0];
+  if (!conv) {
+    throw new Error("Conversation introuvable.");
+  }
+  const connRows = await messengerRest(
+    `facebook_connections?id=eq.${encodeURIComponent(conv.connection_id)}&select=page_id,page_access_token,connection_status&limit=1`
+  );
+  const conn = connRows[0];
+  if (!conn || conn.connection_status !== "connected") {
+    throw new Error("Page Facebook d\xE9connect\xE9e. Reconnectez votre Page.");
+  }
+  let plainToken = "";
+  try {
+    plainToken = decryptPageToken(conn.page_access_token);
+  } catch {
+    plainToken = conn.page_access_token;
+  }
+  const messagePayload = {};
+  let messageType = "text";
+  const attachments = [];
+  if (input.attachmentUrl) {
+    const type = input.attachmentType === "image" ? "image" : "file";
+    messageType = type;
+    messagePayload.attachment = {
+      type,
+      payload: { url: input.attachmentUrl, is_reusable: true }
+    };
+    attachments.push({ type, payload: { url: input.attachmentUrl } });
+  } else {
+    messagePayload.text = String(input.text || "").trim();
+  }
+  const metaRes = await fetch(
+    `${META_GRAPH_BASE}/me/messages?access_token=${encodeURIComponent(plainToken)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_type: "RESPONSE",
+        recipient: { id: conv.participant_id },
+        message: messagePayload
+      })
+    }
+  );
+  const metaData = await metaRes.json();
+  if (!metaRes.ok || !metaData.message_id) {
+    throw new Error(metaData.error?.message || "Erreur lors de l\u2019envoi via Meta Graph API.");
+  }
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const inserted = await messengerRest("messenger_messages", {
+    method: "POST",
+    prefer: "return=representation",
+    body: {
+      conversation_id: conv.id,
+      message_id: metaData.message_id,
+      sender_id: conn.page_id,
+      recipient_id: conv.participant_id,
+      message_text: String(input.text || "").trim(),
+      attachments,
+      message_type: messageType,
+      delivery_status: "sent",
+      is_read: true,
+      created_at: now
+    }
+  });
+  await messengerRest(`messenger_conversations?id=eq.${encodeURIComponent(conv.id)}`, {
+    method: "PATCH",
+    body: {
+      last_message: String(input.text || "").trim() || `[${messageType}]`,
+      last_message_at: now,
+      updated_at: now
+    }
+  });
+  return inserted[0];
+}
+
 // server.ts
 var app = express();
 var PORT = Number(process.env.PORT || 3e3);
@@ -2531,11 +2802,11 @@ app.post("/api/admin/login", async (req, res) => {
       const storedHash = matchedUser.password_hash || "";
       let valid = false;
       if (salt && storedHash) {
-        const hmac = crypto3.createHmac("sha256", salt).update(password).digest("hex");
+        const hmac = crypto4.createHmac("sha256", salt).update(password).digest("hex");
         if (hmac === storedHash) valid = true;
         if (!valid) {
           try {
-            const scrypt = crypto3.scryptSync(password, salt, 64).toString("hex");
+            const scrypt = crypto4.scryptSync(password, salt, 64).toString("hex");
             if (scrypt === storedHash) valid = true;
           } catch {
           }
@@ -2618,7 +2889,7 @@ app.post("/api/admin/upload", requireAdmin, (req, res) => {
     return;
   }
   const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-  const filename = `product-${Date.now()}-${crypto3.randomBytes(4).toString("hex")}.${ext}`;
+  const filename = `product-${Date.now()}-${crypto4.randomBytes(4).toString("hex")}.${ext}`;
   const target = path2.resolve(uploadsDir, filename);
   if (!target.startsWith(uploadsDir + path2.sep)) {
     res.status(400).json({ error: "Invalid upload path." });
@@ -2944,8 +3215,8 @@ app.post("/api/admin/users", requireAdmin, async (req, res) => {
     }
     const allowedRoles = ["admin", "editor", "viewer"];
     const safeRole = allowedRoles.includes(role) ? role : "viewer";
-    const salt = crypto3.randomBytes(16).toString("hex");
-    const passwordHash = crypto3.createHmac("sha256", salt).update(password).digest("hex");
+    const salt = crypto4.randomBytes(16).toString("hex");
+    const passwordHash = crypto4.createHmac("sha256", salt).update(password).digest("hex");
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const maxRows = await supabaseAuthRest("admin_auth?select=id&order=id.desc&limit=1").catch(() => []);
     let nextId = 1;
@@ -3000,9 +3271,9 @@ app.patch("/api/admin/users/:id", requireAdmin, async (req, res) => {
       patchBody.role = role;
     }
     if (password && typeof password === "string" && password.length >= 6) {
-      const salt = crypto3.randomBytes(16).toString("hex");
+      const salt = crypto4.randomBytes(16).toString("hex");
       patchBody.salt = salt;
-      patchBody.password_hash = crypto3.createHmac("sha256", salt).update(password).digest("hex");
+      patchBody.password_hash = crypto4.createHmac("sha256", salt).update(password).digest("hex");
     }
     const updated = await supabaseAuthRest(`admin_auth?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
@@ -3024,6 +3295,116 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : "Erreur suppression utilisateur." });
+  }
+});
+app.get("/api/admin/messenger/status", requireAdmin, async (_req, res) => {
+  try {
+    const meta = getMetaConfig();
+    const connection = await getActiveFacebookConnection();
+    res.json({
+      oauthConfigured: meta.oauthConfigured,
+      webhookConfigured: meta.webhookConfigured,
+      connection
+    });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur statut Messenger." });
+  }
+});
+app.get("/api/admin/messenger/oauth-url", requireAdmin, (req, res) => {
+  try {
+    const redirectUri = String(req.query.redirectUri || "");
+    const state = crypto4.randomBytes(16).toString("hex");
+    const url = buildMetaOAuthUrl(redirectUri, state);
+    res.json({ url, state });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "OAuth non configur\xE9." });
+  }
+});
+app.post("/api/admin/messenger/oauth-exchange", requireAdmin, async (req, res) => {
+  try {
+    const code = String(req.body?.code || "");
+    const redirectUri = String(req.body?.redirectUri || "");
+    if (!code || !redirectUri) {
+      res.status(400).json({ error: "Code OAuth et redirectUri requis." });
+      return;
+    }
+    const pages = await exchangeMetaOAuthCode(code, redirectUri);
+    res.json({ pages });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Erreur OAuth Meta." });
+  }
+});
+app.post("/api/admin/messenger/connect-page", requireAdmin, async (req, res) => {
+  try {
+    const { pageId, pageName, pageAccessToken } = req.body || {};
+    if (!pageId || !pageName || !pageAccessToken) {
+      res.status(400).json({ error: "pageId, pageName et pageAccessToken requis." });
+      return;
+    }
+    const connection = await connectFacebookPage({
+      pageId: String(pageId),
+      pageName: String(pageName),
+      pageAccessToken: String(pageAccessToken)
+    });
+    res.json({ connection });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Erreur connexion Page." });
+  }
+});
+app.post("/api/admin/messenger/disconnect", requireAdmin, async (req, res) => {
+  try {
+    const pageId = String(req.body?.pageId || "");
+    if (!pageId) {
+      res.status(400).json({ error: "pageId requis." });
+      return;
+    }
+    await disconnectFacebookPage(pageId);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Erreur d\xE9connexion." });
+  }
+});
+app.get("/api/admin/messenger/conversations", requireAdmin, async (_req, res) => {
+  try {
+    const conversations = await listMessengerConversations();
+    res.json({ conversations });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur chargement conversations." });
+  }
+});
+app.get("/api/admin/messenger/conversations/:id/messages", requireAdmin, async (req, res) => {
+  try {
+    const messages = await listConversationMessages(req.params.id);
+    res.json({ messages });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur chargement messages." });
+  }
+});
+app.patch("/api/admin/messenger/conversations/:id/notes", requireAdmin, async (req, res) => {
+  try {
+    const notes = String(req.body?.notes || "");
+    const updated = await updateConversationNotes(req.params.id, notes);
+    res.json({ conversation: updated });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Erreur sauvegarde notes." });
+  }
+});
+app.post("/api/admin/messenger/send", requireAdmin, async (req, res) => {
+  try {
+    const { conversationId, text, attachmentUrl, attachmentType } = req.body || {};
+    if (!conversationId || !String(text || "").trim() && !attachmentUrl) {
+      res.status(400).json({ error: "conversationId et message ou pi\xE8ce jointe requis." });
+      return;
+    }
+    const message = await sendMessengerReply({
+      conversationId: String(conversationId),
+      text: typeof text === "string" ? text : void 0,
+      attachmentUrl: typeof attachmentUrl === "string" ? attachmentUrl : void 0,
+      attachmentType: attachmentType === "image" ? "image" : "file"
+    });
+    res.json({ message });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Erreur envoi message." });
   }
 });
 app.get("/api/admin/supabase/config", requireAdmin, (_req, res) => {

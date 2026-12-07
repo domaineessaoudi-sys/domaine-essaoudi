@@ -184,3 +184,45 @@ export interface AdminStats {
   categoryCounts: Record<ProductCategory, number>;
   recentOrders: Order[];
 }
+
+export interface FacebookConnectionSummary {
+  id: string;
+  page_id: string;
+  page_name: string;
+  connected_at: string;
+  connection_status: 'connected' | 'disconnected' | 'error';
+}
+
+export interface MessengerConversation {
+  id: string;
+  connection_id: string;
+  page_id: string;
+  participant_id: string;
+  participant_name: string;
+  profile_picture: string;
+  last_message: string;
+  last_message_at: string;
+  unread_count: number;
+  customer_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MessengerAttachment {
+  type: 'image' | 'file' | 'audio' | 'video' | 'fallback';
+  payload?: { url?: string };
+}
+
+export interface MessengerMessage {
+  id: string;
+  conversation_id: string;
+  message_id: string;
+  sender_id: string;
+  recipient_id: string;
+  message_text: string;
+  attachments: MessengerAttachment[];
+  message_type: 'text' | 'image' | 'file' | 'audio' | 'video' | 'fallback';
+  delivery_status: 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
+  is_read: boolean;
+  created_at: string;
+}
