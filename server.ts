@@ -1095,8 +1095,8 @@ app.post('/api/admin/messenger/disconnect', requireAdmin, async (req, res) => {
 
 app.get('/api/admin/messenger/conversations', requireAdmin, async (_req, res) => {
   try {
-    const conversations = await listMessengerConversations();
-    res.json({ conversations });
+    const data = await listMessengerConversations();
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Erreur chargement conversations.' });
   }

@@ -2339,9 +2339,18 @@ async function disconnectFacebookPage(pageId) {
   });
 }
 async function listMessengerConversations() {
-  return messengerRest(
-    "messenger_conversations?select=*&order=last_message_at.desc&limit=100"
-  );
+  try {
+    const conversations = await messengerRest(
+      "messenger_conversations?select=*&order=last_message_at.desc&limit=100"
+    );
+    return { conversations: Array.isArray(conversations) ? conversations : [] };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (/PGRST205|does not exist|42P01|schema cache/i.test(msg)) {
+      return { conversations: [], tableMissing: true };
+    }
+    throw err;
+  }
 }
 async function listConversationMessages(conversationId) {
   await messengerRest(
@@ -3366,8 +3375,8 @@ app.post("/api/admin/messenger/disconnect", requireAdmin, async (req, res) => {
 });
 app.get("/api/admin/messenger/conversations", requireAdmin, async (_req, res) => {
   try {
-    const conversations = await listMessengerConversations();
-    res.json({ conversations });
+    const data = await listMessengerConversations();
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : "Erreur chargement conversations." });
   }

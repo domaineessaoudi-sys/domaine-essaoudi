@@ -198,10 +198,22 @@ export async function disconnectFacebookPage(pageId: string): Promise<void> {
 }
 
 // ─── Conversations & Messages ──────────────────────────────────
-export async function listMessengerConversations(): Promise<MessengerConversation[]> {
-  return messengerRest<MessengerConversation[]>(
-    'messenger_conversations?select=*&order=last_message_at.desc&limit=100'
-  );
+export async function listMessengerConversations(): Promise<{
+  conversations: MessengerConversation[];
+  tableMissing?: boolean;
+}> {
+  try {
+    const conversations = await messengerRest<MessengerConversation[]>(
+      'messenger_conversations?select=*&order=last_message_at.desc&limit=100'
+    );
+    return { conversations: Array.isArray(conversations) ? conversations : [] };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (/PGRST205|does not exist|42P01|schema cache/i.test(msg)) {
+      return { conversations: [], tableMissing: true };
+    }
+    throw err;
+  }
 }
 
 export async function listConversationMessages(conversationId: string): Promise<MessengerMessage[]> {
