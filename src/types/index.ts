@@ -184,3 +184,33 @@ export interface AdminStats {
   categoryCounts: Record<ProductCategory, number>;
   recentOrders: Order[];
 }
+
+export type WhatsAppContactStatus = 'pending' | 'sent' | 'skipped';
+
+export interface WhatsAppCampaignContact {
+  id: string;
+  name: string;
+  phoneDigits: string;
+  displayPhone: string;
+  city?: string;
+  status: WhatsAppContactStatus;
+  updatedAt?: string;
+}
+
+export interface WhatsAppCampaign {
+  id: string;
+  name: string;
+  messageTemplate: string;
+  status: 'active' | 'paused' | 'completed';
+  currentIndex: number;
+  contacts: WhatsAppCampaignContact[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhatsAppTemplate {
+  id: string;
+  title: string;
+  content: string;
+  createdAt: string;
+}

@@ -1219,6 +1219,96 @@ async function getAdminStats() {
     recentOrders: orders.slice(0, 5)
   };
 }
+async function readSiteContentJsonArray(key) {
+  const cfg = getStoredSupabaseConfig();
+  if (cfg.postgresUri) {
+    try {
+      const rows = await withPg(async (client) => {
+        const r = await client.query("SELECT value_json FROM public.site_content WHERE key = $1", [key]);
+        return r.rows;
+      });
+      if (rows.length > 0) {
+        const parsed = parseJsonField(rows[0].value_json, []);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {
+    }
+  }
+  if (cfg.projectUrl && (cfg.serviceRoleKey || cfg.anonKey)) {
+    const res = await supabaseRest(`site_content?key=eq.${encodeURIComponent(key)}&select=value_json&limit=1`, {
+      requireServiceRole: true
+    });
+    if (res.ok && Array.isArray(res.data) && res.data[0]) {
+      const parsed = parseJsonField(res.data[0].value_json, []);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  }
+  return [];
+}
+async function writeSiteContentJsonArray(key, items) {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const cfg = getStoredSupabaseConfig();
+  if (cfg.postgresUri) {
+    await withPg(async (client) => {
+      await client.query(
+        `INSERT INTO public.site_content (key, value_json, updated_at)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (key) DO UPDATE SET value_json = EXCLUDED.value_json, updated_at = EXCLUDED.updated_at`,
+        [key, JSON.stringify(items), now]
+      );
+    });
+    return items;
+  }
+  const res = await supabaseRest("site_content?on_conflict=key", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
+    requireServiceRole: true,
+    body: {
+      key,
+      value_json: items,
+      updated_at: now
+    }
+  });
+  if (!res.ok) {
+    throw formatSupabaseError(`\xC9chec sauvegarde ${key} sur Supabase`, res.status, res.errorText);
+  }
+  return items;
+}
+async function listWhatsAppCampaigns() {
+  const list = await readSiteContentJsonArray("whatsapp_campaigns");
+  return list.sort((a, b) => (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt));
+}
+async function saveWhatsAppCampaign(campaign) {
+  const list = await readSiteContentJsonArray("whatsapp_campaigns");
+  const idx = list.findIndex((c) => c.id === campaign.id);
+  const next = idx >= 0 ? list.map((c) => c.id === campaign.id ? campaign : c) : [campaign, ...list];
+  await writeSiteContentJsonArray("whatsapp_campaigns", next.slice(0, 100));
+  return campaign;
+}
+async function deleteWhatsAppCampaign(id) {
+  const list = await readSiteContentJsonArray("whatsapp_campaigns");
+  const filtered = list.filter((c) => c.id !== id);
+  if (filtered.length === list.length) return false;
+  await writeSiteContentJsonArray("whatsapp_campaigns", filtered);
+  return true;
+}
+async function listWhatsAppTemplates() {
+  return readSiteContentJsonArray("whatsapp_templates");
+}
+async function saveWhatsAppTemplate(template) {
+  const list = await readSiteContentJsonArray("whatsapp_templates");
+  const idx = list.findIndex((t) => t.id === template.id);
+  const next = idx >= 0 ? list.map((t) => t.id === template.id ? template : t) : [template, ...list];
+  await writeSiteContentJsonArray("whatsapp_templates", next.slice(0, 50));
+  return template;
+}
+async function deleteWhatsAppTemplate(id) {
+  const list = await readSiteContentJsonArray("whatsapp_templates");
+  const filtered = list.filter((t) => t.id !== id);
+  if (filtered.length === list.length) return false;
+  await writeSiteContentJsonArray("whatsapp_templates", filtered);
+  return true;
+}
 
 // server/mailer.ts
 import nodemailer from "nodemailer";
@@ -3024,6 +3114,69 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : "Erreur suppression utilisateur." });
+  }
+});
+app.get("/api/admin/whatsapp/campaigns", requireAdmin, async (_req, res) => {
+  try {
+    const campaigns = await listWhatsAppCampaigns();
+    res.json({ campaigns });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Unable to load campaigns." });
+  }
+});
+app.post("/api/admin/whatsapp/campaigns", requireAdmin, async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (!b.id || !b.name || !Array.isArray(b.contacts)) {
+      res.status(400).json({ error: "Invalid campaign payload." });
+      return;
+    }
+    const saved = await saveWhatsAppCampaign(b);
+    res.json({ campaign: saved });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Unable to save campaign." });
+  }
+});
+app.delete("/api/admin/whatsapp/campaigns/:id", requireAdmin, async (req, res) => {
+  try {
+    const ok = await deleteWhatsAppCampaign(req.params.id);
+    res.json({ ok });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Unable to delete campaign." });
+  }
+});
+app.get("/api/admin/whatsapp/templates", requireAdmin, async (_req, res) => {
+  try {
+    const templates = await listWhatsAppTemplates();
+    res.json({ templates });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Unable to load templates." });
+  }
+});
+app.post("/api/admin/whatsapp/templates", requireAdmin, async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (!b.id || !b.title || !b.content) {
+      res.status(400).json({ error: "Title and content are required." });
+      return;
+    }
+    const saved = await saveWhatsAppTemplate({
+      id: String(b.id),
+      title: String(b.title).trim().slice(0, 100),
+      content: String(b.content).slice(0, 2e3),
+      createdAt: String(b.createdAt || (/* @__PURE__ */ new Date()).toISOString())
+    });
+    res.json({ template: saved });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Unable to save template." });
+  }
+});
+app.delete("/api/admin/whatsapp/templates/:id", requireAdmin, async (req, res) => {
+  try {
+    const ok = await deleteWhatsAppTemplate(req.params.id);
+    res.json({ ok });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : "Unable to delete template." });
   }
 });
 app.get("/api/admin/supabase/config", requireAdmin, (_req, res) => {
