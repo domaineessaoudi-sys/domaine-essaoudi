@@ -673,7 +673,7 @@ export function AdminPage() {
       const ejCfg = resolveEmailJsConfig(contentForm);
       const sampleOrder: Order = {
         id: `TEST-${Date.now().toString().slice(-6)}`,
-        customer_name: 'Test Domaine Essaoudi',
+        customer_name: 'Test la ferme Essaoudi',
         customer_phone: '+212661458812',
         customer_email: ejCfg.recipientEmail,
         city: 'Berrechid',
@@ -683,7 +683,7 @@ export function AdminPage() {
         delivery_fee_mad: 0,
         subtotal_mad: 250,
         total_mad: 250,
-        notes: 'Test notification Domaine Essaoudi',
+        notes: 'Test notification la ferme Essaoudi',
         status: 'pending',
         items: [
           {
@@ -833,7 +833,7 @@ export function AdminPage() {
                 </div>
                 <div className="leading-none">
                   <div className="font-display font-extrabold text-xl tracking-tight text-white">
-                    Domaine Essaoudi
+                    la ferme Essaoudi
                   </div>
                   <div className="text-[10px] font-bold tracking-[0.22em] text-[#F5B731] uppercase mt-1">
                     CHAOUIA · TERROIR MAROCAIN
@@ -857,7 +857,7 @@ export function AdminPage() {
                 <div className="relative h-44 sm:h-48 w-full overflow-hidden">
                   <ResilientImage
                     src="/src/assets/images/hero_moroccan_farm_1795435653916.jpg"
-                    alt="Domaine Essaoudi Chaouia"
+                    alt="la ferme Essaoudi Chaouia"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#06180E] via-[#06180E]/35 to-transparent" />
@@ -1000,7 +1000,7 @@ export function AdminPage() {
 
         {/* Bottom Copyright */}
         <footer className="relative z-10 py-4 text-center text-[11px] text-[#9AC4AB]">
-          © 2026 Domaine Essaoudi · Portail Administration
+          © 2026 la ferme Essaoudi · Portail Administration
         </footer>
       </div>
     );
@@ -1019,7 +1019,7 @@ export function AdminPage() {
                 DE
               </div>
               <span className="hidden sm:inline font-display font-extrabold text-base sm:text-lg tracking-tight text-[#67D4F8] truncate">
-                domaine essaoudi
+                la ferme Essaoudi
               </span>
             </div>
 
@@ -1316,7 +1316,7 @@ export function AdminPage() {
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-[#5A7888] dark:text-[#8AA4B4]">
                   <Zap className="w-4 h-4 text-sky-500 fill-sky-500 shrink-0" />
                   <span>
-                    Aperçu en temps réel des statistiques, commandes et produits de votre boutique Domaine Essaoudi
+                    Aperçu en temps réel des statistiques, commandes et produits de votre boutique la ferme Essaoudi
                   </span>
                 </div>
 
@@ -2699,22 +2699,22 @@ export function AdminPage() {
                           setContentForm((prev) =>
                             prev
                               ? {
-                                  ...prev,
-                                  deliveryZones: [
-                                    ...(prev.deliveryZones || []),
-                                    {
-                                      id: `ville-${Date.now()}`,
-                                      name_fr: '',
-                                      name_en: '',
-                                      name_ar: '',
-                                      fee_mad: 30,
-                                      free_threshold_mad: 400,
-                                      eta_fr: 'Livraison sous 24h – 48h',
-                                      eta_en: 'Delivery within 24h – 48h',
-                                      eta_ar: 'التوصيل خلال 24 – 48 ساعة',
-                                    },
-                                  ],
-                                }
+                                ...prev,
+                                deliveryZones: [
+                                  ...(prev.deliveryZones || []),
+                                  {
+                                    id: `ville-${Date.now()}`,
+                                    name_fr: '',
+                                    name_en: '',
+                                    name_ar: '',
+                                    fee_mad: 30,
+                                    free_threshold_mad: 400,
+                                    eta_fr: 'Livraison sous 24h – 48h',
+                                    eta_en: 'Delivery within 24h – 48h',
+                                    eta_ar: 'التوصيل خلال 24 – 48 ساعة',
+                                  },
+                                ],
+                              }
                               : prev
                           )
                         }
@@ -2727,11 +2727,10 @@ export function AdminPage() {
 
                     {/* Global Free Delivery Toggle */}
                     <div
-                      className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${
-                        contentForm.freeDeliveryPromo
+                      className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${contentForm.freeDeliveryPromo
                           ? 'border-emerald-500/40 bg-emerald-500/10'
                           : 'border-[#1E3444] bg-[#12222B]'
-                      }`}
+                        }`}
                     >
                       <div>
                         <div className="text-xs sm:text-sm font-bold text-[#EEF6FA] flex items-center gap-2">
@@ -2756,14 +2755,12 @@ export function AdminPage() {
                             prev ? { ...prev, freeDeliveryPromo: !prev.freeDeliveryPromo } : prev
                           )
                         }
-                        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                          contentForm.freeDeliveryPromo ? 'bg-emerald-500' : 'bg-[#253E50]'
-                        }`}
+                        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${contentForm.freeDeliveryPromo ? 'bg-emerald-500' : 'bg-[#253E50]'
+                          }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${
-                            contentForm.freeDeliveryPromo ? 'translate-x-5' : 'translate-x-0'
-                          }`}
+                          className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${contentForm.freeDeliveryPromo ? 'translate-x-5' : 'translate-x-0'
+                            }`}
                         />
                       </button>
                     </div>
@@ -2795,21 +2792,20 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id
-                                                ? { ...z, fee_mad: isFreeCity ? 30 : 0 }
-                                                : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id
+                                              ? { ...z, fee_mad: isFreeCity ? 30 : 0 }
+                                              : z
+                                          ),
+                                        }
                                         : prev
                                     )
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
-                                    isFreeCity
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${isFreeCity
                                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                                       : 'bg-[#0B151C] text-[#8AA4B4] border-[#1E3444] hover:text-emerald-300'
-                                  }`}
+                                    }`}
                                 >
                                   {isFreeCity ? '✓ Gratuite' : 'Rendre gratuite'}
                                 </button>
@@ -2820,11 +2816,11 @@ export function AdminPage() {
                                       setContentForm((prev) =>
                                         prev
                                           ? {
-                                              ...prev,
-                                              deliveryZones: prev.deliveryZones.filter(
-                                                (z) => z.id !== zone.id
-                                              ),
-                                            }
+                                            ...prev,
+                                            deliveryZones: prev.deliveryZones.filter(
+                                              (z) => z.id !== zone.id
+                                            ),
+                                          }
                                           : prev
                                       )
                                     }
@@ -2852,17 +2848,17 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id
-                                                ? {
-                                                    ...z,
-                                                    name_fr: val,
-                                                    name_en: z.name_en === z.name_fr || !z.name_en ? val : z.name_en,
-                                                  }
-                                                : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id
+                                              ? {
+                                                ...z,
+                                                name_fr: val,
+                                                name_en: z.name_en === z.name_fr || !z.name_en ? val : z.name_en,
+                                              }
+                                              : z
+                                          ),
+                                        }
                                         : prev
                                     );
                                   }}
@@ -2883,11 +2879,11 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id ? { ...z, name_ar: val } : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id ? { ...z, name_ar: val } : z
+                                          ),
+                                        }
                                         : prev
                                     );
                                   }}
@@ -2911,11 +2907,11 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id ? { ...z, fee_mad: val } : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id ? { ...z, fee_mad: val } : z
+                                          ),
+                                        }
                                         : prev
                                     );
                                   }}
@@ -2936,13 +2932,13 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id
-                                                ? { ...z, free_threshold_mad: val }
-                                                : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id
+                                              ? { ...z, free_threshold_mad: val }
+                                              : z
+                                          ),
+                                        }
                                         : prev
                                     );
                                   }}
@@ -2962,11 +2958,11 @@ export function AdminPage() {
                                     setContentForm((prev) =>
                                       prev
                                         ? {
-                                            ...prev,
-                                            deliveryZones: prev.deliveryZones.map((z) =>
-                                              z.id === zone.id ? { ...z, eta_fr: val } : z
-                                            ),
-                                          }
+                                          ...prev,
+                                          deliveryZones: prev.deliveryZones.map((z) =>
+                                            z.id === zone.id ? { ...z, eta_fr: val } : z
+                                          ),
+                                        }
                                         : prev
                                     );
                                   }}
@@ -2997,20 +2993,20 @@ export function AdminPage() {
                           setContentForm((prev) =>
                             prev
                               ? {
-                                  ...prev,
-                                  instagramPosts: [
-                                    ...(prev.instagramPosts || []),
-                                    {
-                                      id: `ig-${Date.now()}`,
-                                      postUrl: prev.socialInstagram || 'https://www.instagram.com/domaineessaoudi/',
-                                      imageUrl: '',
-                                      caption_fr: '',
-                                      caption_en: '',
-                                      caption_ar: '',
-                                      category: 'farm',
-                                    },
-                                  ],
-                                }
+                                ...prev,
+                                instagramPosts: [
+                                  ...(prev.instagramPosts || []),
+                                  {
+                                    id: `ig-${Date.now()}`,
+                                    postUrl: prev.socialInstagram || 'https://www.instagram.com/domaineessaoudi/',
+                                    imageUrl: '',
+                                    caption_fr: '',
+                                    caption_en: '',
+                                    caption_ar: '',
+                                    category: 'farm',
+                                  },
+                                ],
+                              }
                               : prev
                           )
                         }
@@ -3031,143 +3027,143 @@ export function AdminPage() {
                           const total = contentForm.instagramPosts?.length || 0;
                           const isShownInLatest10 = idx >= Math.max(0, total - 10);
                           return (
-                          <div
-                            key={post.id}
-                            className="rounded-xl border border-[#1E3444] bg-[#12222B] p-3.5 space-y-3"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-[#38BDF8]">Post #{idx + 1}</span>
-                                {isShownInLatest10 && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                    Affiché (10 derniers)
-                                  </span>
-                                )}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setContentForm((prev) =>
-                                    prev
-                                      ? {
+                            <div
+                              key={post.id}
+                              className="rounded-xl border border-[#1E3444] bg-[#12222B] p-3.5 space-y-3"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-[#38BDF8]">Post #{idx + 1}</span>
+                                  {isShownInLatest10 && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                      Affiché (10 derniers)
+                                    </span>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setContentForm((prev) =>
+                                      prev
+                                        ? {
                                           ...prev,
                                           instagramPosts: (prev.instagramPosts || []).filter(
                                             (p) => p.id !== post.id
                                           ),
                                         }
-                                      : prev
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Supprimer</span>
-                              </button>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                              <div className="sm:col-span-2">
-                                <label className="block text-[11px] text-[#7A98A8] mb-1">
-                                  URL Post / Reel Instagram
-                                </label>
-                                <input
-                                  type="url"
-                                  dir="ltr"
-                                  placeholder="https://www.instagram.com/p/..."
-                                  value={post.postUrl}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setContentForm((prev) =>
-                                      prev
-                                        ? {
+                                        : prev
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Supprimer</span>
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div className="sm:col-span-2">
+                                  <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                    URL Post / Reel Instagram
+                                  </label>
+                                  <input
+                                    type="url"
+                                    dir="ltr"
+                                    placeholder="https://www.instagram.com/p/..."
+                                    value={post.postUrl}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setContentForm((prev) =>
+                                        prev
+                                          ? {
                                             ...prev,
                                             instagramPosts: (prev.instagramPosts || []).map((p) =>
                                               p.id === post.id ? { ...p, postUrl: val } : p
                                             ),
                                           }
-                                        : prev
-                                    );
-                                  }}
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[11px] text-[#7A98A8] mb-1">Catégorie</label>
-                                <select
-                                  value={post.category || 'farm'}
-                                  onChange={(e) => {
-                                    const val = e.target.value as 'farm' | 'vegetables' | 'olive-oil' | 'poultry';
-                                    setContentForm((prev) =>
-                                      prev
-                                        ? {
+                                          : prev
+                                      );
+                                    }}
+                                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] text-[#7A98A8] mb-1">Catégorie</label>
+                                  <select
+                                    value={post.category || 'farm'}
+                                    onChange={(e) => {
+                                      const val = e.target.value as 'farm' | 'vegetables' | 'olive-oil' | 'poultry';
+                                      setContentForm((prev) =>
+                                        prev
+                                          ? {
                                             ...prev,
                                             instagramPosts: (prev.instagramPosts || []).map((p) =>
                                               p.id === post.id ? { ...p, category: val } : p
                                             ),
                                           }
-                                        : prev
-                                    );
-                                  }}
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
-                                >
-                                  <option value="farm">La Ferme</option>
-                                  <option value="vegetables">Légumes</option>
-                                  <option value="olive-oil">Huile d'Olive</option>
-                                  <option value="poultry">Poulet Beldi</option>
-                                </select>
+                                          : prev
+                                      );
+                                    }}
+                                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                  >
+                                    <option value="farm">La Ferme</option>
+                                    <option value="vegetables">Légumes</option>
+                                    <option value="olive-oil">Huile d'Olive</option>
+                                    <option value="poultry">Poulet Beldi</option>
+                                  </select>
+                                </div>
                               </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                              <div>
-                                <label className="block text-[11px] text-[#7A98A8] mb-1">
-                                  URL Image (optionnel si lien /p/ Instagram)
-                                </label>
-                                <input
-                                  type="text"
-                                  dir="ltr"
-                                  placeholder="https://... ou /src/assets/..."
-                                  value={post.imageUrl || ''}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setContentForm((prev) =>
-                                      prev
-                                        ? {
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                  <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                    URL Image (optionnel si lien /p/ Instagram)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    dir="ltr"
+                                    placeholder="https://... ou /src/assets/..."
+                                    value={post.imageUrl || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setContentForm((prev) =>
+                                        prev
+                                          ? {
                                             ...prev,
                                             instagramPosts: (prev.instagramPosts || []).map((p) =>
                                               p.id === post.id ? { ...p, imageUrl: val } : p
                                             ),
                                           }
-                                        : prev
-                                    );
-                                  }}
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[11px] text-[#7A98A8] mb-1">
-                                  Légende (FR)
-                                </label>
-                                <input
-                                  type="text"
-                                  placeholder="Description de la photo ou du post"
-                                  value={post.caption_fr}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setContentForm((prev) =>
-                                      prev
-                                        ? {
+                                          : prev
+                                      );
+                                    }}
+                                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] text-[#7A98A8] mb-1">
+                                    Légende (FR)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder="Description de la photo ou du post"
+                                    value={post.caption_fr}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setContentForm((prev) =>
+                                        prev
+                                          ? {
                                             ...prev,
                                             instagramPosts: (prev.instagramPosts || []).map((p) =>
                                               p.id === post.id ? { ...p, caption_fr: val } : p
                                             ),
                                           }
-                                        : prev
-                                    );
-                                  }}
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
-                                />
+                                          : prev
+                                      );
+                                    }}
+                                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#1E3444] bg-[#0B151C] text-white"
+                                  />
+                                </div>
                               </div>
                             </div>
-                          </div>
                           );
                         })}
                       </div>
@@ -3393,13 +3389,12 @@ export function AdminPage() {
                               </td>
                               <td className="px-4 py-3 text-[#7A98A8]">{u.email || <span className="text-[#2A4256] italic">—</span>}</td>
                               <td className="px-4 py-3">
-                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                                  u.role === 'admin'
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${u.role === 'admin'
                                     ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
                                     : u.role === 'editor'
                                       ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
                                       : 'bg-[#1A2E3B] border-[#1E3444] text-[#7A98A8]'
-                                }`}>
+                                  }`}>
                                   {u.role === 'admin' ? 'Admin' : u.role === 'editor' ? 'Éditeur' : 'Lecteur'}
                                 </span>
                               </td>

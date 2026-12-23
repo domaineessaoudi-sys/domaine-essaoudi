@@ -12,7 +12,7 @@ import { buildSupabaseRestHeaders, sanitizeDatabaseError } from '../src/utils/su
 import { getStoredSupabaseConfig } from './runtimeStore';
 
 export const BASE_SITE_CONTENT: SiteContent = {
-  farmName: 'Domaine Essaoudi',
+  farmName: 'la ferme Essaoudi',
   heroTitle_fr: 'La terre marocaine, cultivée avec patience et sincérité.',
   heroTitle_en: 'Moroccan soil, cultivated with patience and sincerity.',
   heroTitle_ar: 'أرض مغربية أصيلة، تُزرع بعناية وإخلاص.',
@@ -188,7 +188,7 @@ async function withPg<T>(fn: (client: PgClient) => Promise<T>): Promise<T> {
   try {
     return await fn(client);
   } finally {
-    await client.end().catch(() => {});
+    await client.end().catch(() => { });
   }
 }
 
@@ -727,7 +727,7 @@ export async function createOrderRecord(
           method: 'PATCH',
           requireServiceRole: true,
           body: { stock: nextStock },
-        }).catch(() => {});
+        }).catch(() => { });
       }
     }
   }

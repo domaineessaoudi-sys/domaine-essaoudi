@@ -77,7 +77,7 @@ export function buildEmailJsOrderParams(
   const itemsSummary = formatOrderItemsForEmailJs(order);
 
   const fullMessage = [
-    `Nouvelle commande Domaine Essaoudi`,
+    `Nouvelle commande la ferme Essaoudi`,
     `Référence : ${order.id}`,
     `Date : ${order.created_at}`,
     ``,
@@ -101,7 +101,7 @@ export function buildEmailJsOrderParams(
 
   return {
     to_email: targetEmail,
-    to_name: 'Domaine Essaoudi',
+    to_name: 'la ferme Essaoudi',
     from_name: order.customer_name,
     reply_to: order.customer_email || targetEmail,
     subject: `Nouvelle Commande ${order.id} — ${order.customer_name} (${order.total_mad} MAD)`,
@@ -128,7 +128,7 @@ export function buildEmailJsContactParams(
 ): Record<string, string> {
   const targetEmail = recipientEmail.trim() || DEFAULT_RECIPIENT_EMAIL;
   const fullMessage = [
-    `Message reçu via Domaine Essaoudi`,
+    `Message reçu via la ferme Essaoudi`,
     `Nom : ${msg.name}`,
     `Téléphone : ${msg.phone}`,
     msg.email ? `Email : ${msg.email}` : '',
@@ -141,7 +141,7 @@ export function buildEmailJsContactParams(
 
   return {
     to_email: targetEmail,
-    to_name: 'Domaine Essaoudi',
+    to_name: 'la ferme Essaoudi',
     from_name: msg.name,
     reply_to: msg.email || targetEmail,
     subject: `[Contact] ${msg.subject} — ${msg.name}`,
@@ -296,7 +296,7 @@ export async function sendContactViaFormSubmit(
     const params = new URLSearchParams();
     params.append('name', msg.name);
     params.append('email', msg.email || DEFAULT_RECIPIENT_EMAIL);
-    params.append('_subject', `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`);
+    params.append('_subject', `[Contact la ferme Essaoudi] ${msg.subject} — ${msg.name}`);
     params.append('_template', 'table');
     params.append('_captcha', 'false');
     params.append('Nom', msg.name);

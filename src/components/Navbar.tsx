@@ -54,7 +54,7 @@ export function Navbar() {
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0F2418]">
-              {lang === 'ar' ? 'مزرعة السعودي' : 'Domaine Essaoudi'}
+              {lang === 'ar' ? 'مزرعة السعودي' : 'la ferme Essaoudi'}
             </span>
             <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest text-[#1B6B3A]/80 mt-0.5">
               {lang === 'ar' ? 'الشاوية · طبيعي' : 'Chaouia · Bio'}
@@ -78,16 +78,14 @@ export function Navbar() {
                   e.preventDefault();
                   handleNav(item.path);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all ${
-                  active
+                className={`inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all ${active
                     ? 'bg-[#0E3B22] text-white shadow-xs'
                     : 'text-[#3B5244] hover:text-[#0E3B22] hover:bg-white/90'
-                }`}
+                  }`}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    active ? 'text-[#F5B731]' : 'text-[#1B6B3A]/70'
-                  }`}
+                  className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#F5B731]' : 'text-[#1B6B3A]/70'
+                    }`}
                   aria-hidden="true"
                 />
                 <span>{item.label}</span>
@@ -108,11 +106,10 @@ export function Navbar() {
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded-full transition-all whitespace-nowrap shrink-0 min-h-[28px] ${
-                  lang === code
+                className={`px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded-full transition-all whitespace-nowrap shrink-0 min-h-[28px] ${lang === code
                     ? 'bg-[#0E3B22] text-white shadow-2xs'
                     : 'text-[#4A5D52] hover:text-[#0F2418]'
-                }`}
+                  }`}
               >
                 {code.toUpperCase()}
               </button>
@@ -128,11 +125,10 @@ export function Navbar() {
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">{t.nav.cart}</span>
             <span
-              className={`tabular-nums text-[11px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
-                cartCount > 0
+              className={`tabular-nums text-[11px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${cartCount > 0
                   ? 'bg-[#F5B731] text-[#0A2F1C]'
                   : 'bg-white/15 text-white'
-              }`}
+                }`}
             >
               {cartCount}
             </span>
@@ -159,11 +155,10 @@ export function Navbar() {
               e.preventDefault();
               handleNav('/');
             }}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${
-              route === '/'
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${route === '/'
                 ? 'bg-[#0E3B22] text-white shadow-xs'
                 : 'text-[#0F2418] hover:bg-[#F1F6F2]'
-            }`}
+              }`}
           >
             <Home
               className={`w-4 h-4 shrink-0 ${route === '/' ? 'text-[#F5B731]' : 'text-[#1B6B3A]'}`}
@@ -183,11 +178,10 @@ export function Navbar() {
                   e.preventDefault();
                   handleNav(item.path);
                 }}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${
-                  active
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${active
                     ? 'bg-[#0E3B22] text-white shadow-xs'
                     : 'text-[#0F2418] hover:bg-[#F1F6F2]'
-                }`}
+                  }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${active ? 'text-[#F5B731]' : 'text-[#1B6B3A]'}`}
@@ -205,9 +199,8 @@ export function Navbar() {
                 e.preventDefault();
                 handleNav('/admin');
               }}
-              className={`block px-4 py-2 rounded-xl text-xs font-semibold ${
-                route === '/admin' ? 'bg-[#EDF5EF] text-[#1B6B3A]' : 'text-[#516358] hover:text-[#0F2418]'
-              }`}
+              className={`block px-4 py-2 rounded-xl text-xs font-semibold ${route === '/admin' ? 'bg-[#EDF5EF] text-[#1B6B3A]' : 'text-[#516358] hover:text-[#0F2418]'
+                }`}
             >
               {t.nav.admin}
             </a>

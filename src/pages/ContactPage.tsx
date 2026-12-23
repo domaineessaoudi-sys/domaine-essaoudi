@@ -114,66 +114,66 @@ export function ContactPage() {
                 {t.contact.directTitle}
               </h2>
 
-            <div className="space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs text-[#516358]">{t.contact.phoneLabel}</div>
-                  <a
-                    href={`tel:${phoneDisplay.replace(/\s+/g, '')}`}
-                    dir="ltr"
-                    className="font-semibold text-[#0F2418] hover:text-[#0E3B22] tabular-nums"
-                  >
-                    {phoneDisplay}
-                  </a>
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs text-[#516358]">{t.contact.phoneLabel}</div>
+                    <a
+                      href={`tel:${phoneDisplay.replace(/\s+/g, '')}`}
+                      dir="ltr"
+                      className="font-semibold text-[#0F2418] hover:text-[#0E3B22] tabular-nums"
+                    >
+                      {phoneDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3">
-                <MessageCircle className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs text-[#516358]">{t.contact.whatsappLabel}</div>
-                  <a
-                    href={`https://wa.me/${whatsappDigits}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    dir="ltr"
-                    className="font-semibold text-[#0E3B22] hover:underline tabular-nums"
-                  >
-                    {phoneDisplay}
-                  </a>
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs text-[#516358]">{t.contact.whatsappLabel}</div>
+                    <a
+                      href={`https://wa.me/${whatsappDigits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                      className="font-semibold text-[#0E3B22] hover:underline tabular-nums"
+                    >
+                      {phoneDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs text-[#516358]">{t.contact.emailLabel}</div>
-                  <a
-                    href={`mailto:${emailDisplay}`}
-                    className="font-semibold text-[#0F2418] hover:text-[#0E3B22]"
-                  >
-                    {emailDisplay}
-                  </a>
+                <div className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs text-[#516358]">{t.contact.emailLabel}</div>
+                    <a
+                      href={`mailto:${emailDisplay}`}
+                      className="font-semibold text-[#0F2418] hover:text-[#0E3B22]"
+                    >
+                      {emailDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs text-[#516358]">{t.contact.addressLabel}</div>
-                  <p className="text-[#0F2418]">{addressDisplay}</p>
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs text-[#516358]">{t.contact.addressLabel}</div>
+                    <p className="text-[#0F2418]">{addressDisplay}</p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs text-[#516358]">{t.contact.hoursLabel}</div>
-                  <p className="text-[#0F2418]">{hoursDisplay}</p>
+                <div className="flex items-start gap-3">
+                  <Clock className="w-4 h-4 text-[#0E3B22] mt-1 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs text-[#516358]">{t.contact.hoursLabel}</div>
+                    <p className="text-[#0F2418]">{hoursDisplay}</p>
+                  </div>
                 </div>
               </div>
-            </div>
             </div>
 
             <div className="pt-4 border-t border-[#DCE8DF] flex flex-wrap gap-3">
@@ -191,7 +191,7 @@ export function ContactPage() {
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Instagram Domaine Essaoudi"
+                  aria-label="Instagram la ferme Essaoudi"
                   className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-[#DCE8DF] text-xs font-semibold text-[#4A5D52] hover:text-[#0E3B22] hover:border-[#0E3B22]/40 hover:bg-[#EDF4EE] transition-colors"
                 >
                   <InstagramIcon className="w-4 h-4 text-[#0E3B22]" />
@@ -203,7 +203,7 @@ export function ContactPage() {
                   href={facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Facebook Domaine Essaoudi"
+                  aria-label="Facebook la ferme Essaoudi"
                   className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-[#DCE8DF] text-xs font-semibold text-[#4A5D52] hover:text-[#0E3B22] hover:border-[#0E3B22]/40 hover:bg-[#EDF4EE] transition-colors"
                 >
                   <FacebookIcon className="w-4 h-4 text-[#0E3B22]" />

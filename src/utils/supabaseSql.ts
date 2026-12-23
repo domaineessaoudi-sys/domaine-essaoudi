@@ -7,7 +7,7 @@ export interface SqlPreset {
   sql: string;
 }
 
-export const SUPABASE_SCHEMA_SQL = `-- Domaine Essaoudi — Schema & Permissions Supabase (PostgreSQL)
+export const SUPABASE_SCHEMA_SQL = `-- la ferme Essaoudi — Schema & Permissions Supabase (PostgreSQL)
 -- Collez ce script dans Supabase SQL Editor (ou exécutez-le ici via URI PostgreSQL)
 -- pour créer les 4 tables et activer l'accès dynamique du site.
 
@@ -336,10 +336,10 @@ ON CONFLICT (id) DO UPDATE SET
 -- Nettoyer toute donnée fictive (demo / test)
 DELETE FROM public.orders WHERE id IN ('ORD-2026-101', 'ORD-2026-102', 'ORD-2026-95007');
 
--- Produits réels Domaine Essaoudi
+-- Produits réels la ferme Essaoudi
 ${productStatements.join('\n\n')}
 
--- Contenu & Coordonnées réelles Domaine Essaoudi
+-- Contenu & Coordonnées réelles la ferme Essaoudi
 INSERT INTO public.site_content (key, value_json, updated_at)
 VALUES ('main', ${siteContentJson}::jsonb, NOW())
 ON CONFLICT (key) DO UPDATE SET

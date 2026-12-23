@@ -87,9 +87,9 @@ export function calculateCartTotals(
   const threshold = zone?.free_threshold_mad ?? 0;
   const amountToFreeDelivery =
     !freeDeliveryPromo &&
-    deliveryMethod === 'delivery' &&
-    threshold > 0 &&
-    roundedSubtotal < threshold
+      deliveryMethod === 'delivery' &&
+      threshold > 0 &&
+      roundedSubtotal < threshold
       ? Math.round((threshold - roundedSubtotal) * 100) / 100
       : 0;
 
@@ -185,9 +185,9 @@ export function buildWhatsAppOrderUrl(
   if (lang === 'ar') {
     lines.push('السلام عليكم مزرعة السعودي، أود تأكيد الطلب التالي:');
   } else if (lang === 'en') {
-    lines.push('Hello Domaine Essaoudi, I would like to place this order:');
+    lines.push('Hello la ferme Essaoudi, I would like to place this order:');
   } else {
-    lines.push('Bonjour Domaine Essaoudi, je souhaite confirmer la commande suivante :');
+    lines.push('Bonjour la ferme Essaoudi, je souhaite confirmer la commande suivante :');
   }
 
   if (params.orderId) {
@@ -235,8 +235,8 @@ export function buildWhatsAppDirectProductUrl(
     lang === 'ar'
       ? `السلام عليكم مزرعة السعودي، أريد طلب ${quantity} × ${name}${v}.`
       : lang === 'en'
-        ? `Hello Domaine Essaoudi, I would like to order ${quantity} × ${name}${v}.`
-        : `Bonjour Domaine Essaoudi, je souhaite commander ${quantity} × ${name}${v}.`;
+        ? `Hello la ferme Essaoudi, I would like to order ${quantity} × ${name}${v}.`
+        : `Bonjour la ferme Essaoudi, je souhaite commander ${quantity} × ${name}${v}.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -257,16 +257,16 @@ export function buildMailtoOrderUrl(
 ): string {
   const to = (recipientEmail || 'domaineessaoudi@gmail.com').trim();
   const subject = params.orderId
-    ? `Commande ${params.orderId} — Domaine Essaoudi (${params.totalMad} MAD)`
-    : `Nouvelle commande — Domaine Essaoudi (${params.totalMad} MAD)`;
+    ? `Commande ${params.orderId} — la ferme Essaoudi (${params.totalMad} MAD)`
+    : `Nouvelle commande — la ferme Essaoudi (${params.totalMad} MAD)`;
 
   const lines: string[] = [];
   if (lang === 'ar') {
     lines.push('السلام عليكم مزرعة السعودي، تفاصيل الطلب:');
   } else if (lang === 'en') {
-    lines.push('Hello Domaine Essaoudi, order summary:');
+    lines.push('Hello la ferme Essaoudi, order summary:');
   } else {
-    lines.push('Bonjour Domaine Essaoudi, récapitulatif de commande :');
+    lines.push('Bonjour la ferme Essaoudi, récapitulatif de commande :');
   }
   if (params.orderId) lines.push(`Référence : ${params.orderId}`);
   lines.push('');

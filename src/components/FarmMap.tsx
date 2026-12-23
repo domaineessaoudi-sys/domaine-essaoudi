@@ -11,7 +11,7 @@ import { ExternalLink, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getLocalizedField } from '../utils/commerce';
 
-// Exact coordinates from the Domaine Essaoudi Google Maps location
+// Exact coordinates from the la ferme Essaoudi Google Maps location
 const FARM_POSITION = { lat: 33.2348877, lng: -7.207249 };
 const GOOGLE_MAPS_URL =
   'https://www.google.com/maps/place/Essaoudi/@33.2348922,-7.2098239,949m/data=!3m2!1e3!4b1!4m6!3m5!1s0xda65d0034b0e411:0x498c2328a5475d1!8m2!3d33.2348877!4d-7.207249';
@@ -30,7 +30,7 @@ function FarmMarkerWithInfo() {
         ref={markerRef}
         position={FARM_POSITION}
         onClick={() => setInfoOpen((prev) => !prev)}
-        title="Domaine Essaoudi"
+        title="la ferme Essaoudi"
       >
         <Pin background="#3B5328" borderColor="#242B20" glyphColor="#FAF8F4" scale={1.15} />
       </AdvancedMarker>
@@ -38,7 +38,7 @@ function FarmMarkerWithInfo() {
         <InfoWindow anchor={marker} maxWidth={260} onCloseClick={() => setInfoOpen(false)}>
           <div className="p-1 text-[#1F241D] space-y-1">
             <div className="font-semibold text-sm">
-              {lang === 'ar' ? 'مزرعة السعودي' : 'Domaine Essaoudi'}
+              {lang === 'ar' ? 'مزرعة السعودي' : 'la ferme Essaoudi'}
             </div>
             <p className="text-xs text-[#3D2E22] leading-snug">{address}</p>
             <a
@@ -66,7 +66,7 @@ export function FarmMap() {
       <div className="h-[380px] rounded-xl border border-[#E4DDD0] bg-[#F2EDE4] flex flex-col items-center justify-center p-6 text-center space-y-3">
         <MapPin className="w-8 h-8 text-[#3B5328]" aria-hidden="true" />
         <div className="font-display text-lg font-semibold text-[#1F241D]">
-          {lang === 'ar' ? 'مزرعة السعودي — الشاوية، برشيد' : 'Domaine Essaoudi — Chaouia, Berrechid'}
+          {lang === 'ar' ? 'مزرعة السعودي — الشاوية، برشيد' : 'la ferme Essaoudi — Chaouia, Berrechid'}
         </div>
         <p className="text-xs text-[#6B5B4D] tabular-nums">33.2348877, -7.207249</p>
         <a

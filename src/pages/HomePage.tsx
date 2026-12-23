@@ -142,7 +142,7 @@ export function HomePage() {
             <div className="col-span-7 relative rounded-3xl overflow-hidden border-4 border-white shadow-lg bg-[#DCE8DF] min-h-[300px] sm:min-h-[390px]">
               <ResilientImage
                 src={HERO_IMG}
-                alt="Domaine Essaoudi — Moroccan agricultural estate"
+                alt="la ferme Essaoudi — Moroccan agricultural estate"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#092114]/75 via-transparent to-transparent pointer-events-none" />
@@ -238,17 +238,15 @@ export function HomePage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setSelectedCategory(tab.key)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    active
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${active
                       ? 'bg-[#0E3B22] text-white'
                       : 'bg-[#F3F8F4] text-[#4A5D52] hover:bg-[#E5F0E8] hover:text-[#0F2418]'
-                  }`}
+                    }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${
-                      active ? 'bg-white/20 text-white' : 'bg-white text-[#0F2418]'
-                    }`}
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0F2418]'
+                      }`}
                   >
                     {tab.count}
                   </span>

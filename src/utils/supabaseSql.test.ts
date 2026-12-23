@@ -129,7 +129,7 @@ test('escapeSqlLiteral and buildSupabaseFullSql escape apostrophes and clean dem
       },
     ],
     {
-      farmName: 'Domaine Essaoudi',
+      farmName: 'la ferme Essaoudi',
       heroTitle_fr: "Terre d'origine",
       heroTitle_en: 'Origin',
       heroTitle_ar: 'أرض',

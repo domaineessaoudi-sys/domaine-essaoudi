@@ -309,7 +309,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       philosophyKicker: 'Une expérience agricole complète',
       philosophyTitle: 'Bien plus que des produits… un lien sincère avec la terre',
       philosophyLead:
-        'Au Domaine Essaoudi, la fertilité du sol et le respect du temps naturel priment sur le rendement intensif.',
+        'Au la ferme Essaoudi, la fertilité du sol et le respect du temps naturel priment sur le rendement intensif.',
       philosophyPoints: [
         {
           title: 'Irrigation raisonnée & sols vivants',
@@ -328,7 +328,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       philosophyTrust2: 'Accompagnement direct WhatsApp & paiement à la livraison',
       featuredTitle: 'Récoltes & sélections du moment',
       featuredSubtitle: 'Produits disponibles dès aujourd’hui en direct de la ferme.',
-      whyTitle: 'Pourquoi choisir le Domaine Essaoudi',
+      whyTitle: 'Pourquoi choisir le la ferme Essaoudi',
       whyMetrics: [
         {
           value: '< 0,35%',
@@ -435,12 +435,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       deliveryInfo: 'Paiement à la livraison (Cash on Delivery) disponible partout au Maroc.',
     },
     about: {
-      title: 'À Propos du Domaine Essaoudi',
+      title: 'À Propos du la ferme Essaoudi',
       subtitle:
         'Une exploitation agricole familiale enracinée dans la Chaouia, dédiée aux saveurs vraies du terroir marocain.',
       storyTitle: 'Notre histoire & notre terroir',
       storyP1:
-        'Installé à Douar Ouled Ziane sur la route de Berrechid, le Domaine Essaoudi réunit trois métiers complémentaires de la ferme marocaine traditionnelle : le maraîchage de saison en pleine terre, l’oléiculture Beldi et l’aviculture fermière en liberté.',
+        'Installé à Douar Ouled Ziane sur la route de Berrechid, le la ferme Essaoudi réunit trois métiers complémentaires de la ferme marocaine traditionnelle : le maraîchage de saison en pleine terre, l’oléiculture Beldi et l’aviculture fermière en liberté.',
       storyP2:
         'Convaincus qu’une terre respectée nourrit mieux, nous avons banni les engrais chimiques agressifs et l’élevage intensif. Les résidus de taille d’oliviers et le fumier de nos parcours avicoles nourrissent naturellement nos planches de légumes.',
       valuesTitle: 'Nos engagements fondamentaux',
@@ -460,7 +460,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       methodsTitle: 'Économie circulaire à la ferme',
       methodsBody:
-        'À Domaine Essaoudi, rien ne se perd : les grignons d’olive enrichissent le compost, nos poules nettoient naturellement les parcelles après récolte, et l’eau d’irrigation est gérée au plus près des besoins des plantes.',
+        'À la ferme Essaoudi, rien ne se perd : les grignons d’olive enrichissent le compost, nos poules nettoient naturellement les parcelles après récolte, et l’eau d’irrigation est gérée au plus près des besoins des plantes.',
     },
     gallery: {
       kicker: 'Instagram · @domaineessaoudi',
@@ -484,7 +484,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ctaBody: 'Suivez nos arrivages quotidiens sur Instagram ou passez commande directement en ligne.',
     },
     contact: {
-      title: 'Contacter le Domaine Essaoudi',
+      title: 'Contacter le la ferme Essaoudi',
       subtitle:
         'Commandes directes, livraisons restaurants, visites du domaine ou demandes sur mesure.',
       directTitle: 'Coordonnées directes',
@@ -534,7 +534,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       newOrder: 'Continuer vos achats',
     },
     admin: {
-      title: 'Espace Administration — Domaine Essaoudi',
+      title: 'Espace Administration — la ferme Essaoudi',
       claimTitle: 'Configuration initiale du mot de passe administrateur',
       claimSubtitle:
         'Aucun mot de passe administrateur n’est encore défini. Choisissez votre mot de passe pour sécuriser le tableau de bord.',
@@ -570,7 +570,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       navigation: 'Explorer le domaine',
       contact: 'Contact & Livraison',
       adminPortal: 'Portail Administration',
-      copyright: '© 2026 Domaine Essaoudi. Tous droits réservés.',
+      copyright: '© 2026 la ferme Essaoudi. Tous droits réservés.',
     },
   },
 
@@ -646,7 +646,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       philosophyKicker: 'A complete farm-to-table experience',
       philosophyTitle: 'More than fresh food… an honest Moroccan agricultural craft',
       philosophyLead:
-        'At Domaine Essaoudi, living soil fertility and unhurried natural cycles always come before industrial volume.',
+        'At la ferme Essaoudi, living soil fertility and unhurried natural cycles always come before industrial volume.',
       philosophyPoints: [
         {
           title: 'Living soil & precision drip irrigation',
@@ -665,7 +665,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       philosophyTrust2: 'Direct WhatsApp guidance & cash-on-delivery across Morocco',
       featuredTitle: 'Today’s fresh harvest selection',
       featuredSubtitle: 'Available for direct dispatch from our Chaouia farm.',
-      whyTitle: 'Why households & chefs choose Domaine Essaoudi',
+      whyTitle: 'Why households & chefs choose la ferme Essaoudi',
       whyMetrics: [
         {
           value: '< 0.35%',
@@ -772,12 +772,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       deliveryInfo: 'Cash on Delivery (COD) and direct WhatsApp confirmation available across Morocco.',
     },
     about: {
-      title: 'About Domaine Essaoudi',
+      title: 'About la ferme Essaoudi',
       subtitle:
         'A family-stewarded Moroccan agricultural estate in Chaouia dedicated to honest, traceable farm food.',
       storyTitle: 'Our heritage & land',
       storyP1:
-        'Located in Douar Ouled Ziane along the Berrechid road, Domaine Essaoudi brings together three timeless pillars of Moroccan rural life: open-field market gardening, Beldi olive cultivation, and free-range Beldi poultry.',
+        'Located in Douar Ouled Ziane along the Berrechid road, la ferme Essaoudi brings together three timeless pillars of Moroccan rural life: open-field market gardening, Beldi olive cultivation, and free-range Beldi poultry.',
       storyP2:
         'We believe healthy soil produces honest nourishment. Instead of synthetic fertilizers or confined battery barns, olive pruning mulch and poultry compost cycle back to enrich our vegetable beds.',
       valuesTitle: 'What guides every harvest',
@@ -797,7 +797,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       methodsTitle: 'Circular farm stewardship',
       methodsBody:
-        'Nothing goes to waste at Domaine Essaoudi: olive pomace enriches our compost piles, free-range flocks naturally clear harvested beds, and drip lines conserve groundwater.',
+        'Nothing goes to waste at la ferme Essaoudi: olive pomace enriches our compost piles, free-range flocks naturally clear harvested beds, and drip lines conserve groundwater.',
     },
     gallery: {
       kicker: 'Instagram · @domaineessaoudi',
@@ -821,7 +821,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ctaBody: 'Follow our daily updates on Instagram or place your order directly online.',
     },
     contact: {
-      title: 'Contact Domaine Essaoudi',
+      title: 'Contact la ferme Essaoudi',
       subtitle:
         'Direct household orders, restaurant supply inquiries, farm visits, and custom boxes.',
       directTitle: 'Direct farm contacts',
@@ -838,7 +838,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       messageField: 'Your message',
       sendMessage: 'Send message',
       sentSuccess: 'Thank you! Your message has been received by our farm team.',
-      mapTitle: 'Find Domaine Essaoudi on Google Maps',
+      mapTitle: 'Find la ferme Essaoudi on Google Maps',
       openGoogleMaps: 'Get directions on Google Maps',
     },
     cart: {
@@ -871,7 +871,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       newOrder: 'Continue shopping',
     },
     admin: {
-      title: 'Administration — Domaine Essaoudi',
+      title: 'Administration — la ferme Essaoudi',
       claimTitle: 'Initial Administrator Setup',
       claimSubtitle:
         'No administrator password has been configured yet. Set an initial password to secure the farm dashboard.',
@@ -907,7 +907,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       navigation: 'Explore',
       contact: 'Contact & Delivery',
       adminPortal: 'Admin Portal',
-      copyright: '© 2026 Domaine Essaoudi. All rights reserved.',
+      copyright: '© 2026 la ferme Essaoudi. All rights reserved.',
     },
   },
 
@@ -1244,7 +1244,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       navigation: 'استكشف المزرعة',
       contact: 'التواصل والتوصيل',
       adminPortal: 'بوابة الإدارة',
-      copyright: '© 2026 مزرعة السعودي (Domaine Essaoudi). جميع الحقوق محفوظة.',
+      copyright: '© 2026 مزرعة السعودي (la ferme Essaoudi). جميع الحقوق محفوظة.',
     },
   },
 };

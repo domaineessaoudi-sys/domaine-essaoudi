@@ -35,7 +35,7 @@ export function Footer() {
             <span className="w-8 h-8 rounded-lg bg-[#1B6B3A] text-white inline-flex items-center justify-center shrink-0">
               <Sprout className="w-4 h-4" aria-hidden="true" />
             </span>
-            <span>{lang === 'ar' ? 'مزرعة السعودي' : 'Domaine Essaoudi'}</span>
+            <span>{lang === 'ar' ? 'مزرعة السعودي' : 'la ferme Essaoudi'}</span>
           </div>
           <p className="text-sm text-[#B7CEC0] leading-relaxed max-w-sm">
             {t.footer.tagline}
@@ -162,7 +162,7 @@ export function Footer() {
                     href={instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Instagram Domaine Essaoudi"
+                    aria-label="Instagram la ferme Essaoudi"
                     className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#0F331F] border border-[#1B4D31] hover:border-[#4BA86B]/60 transition-colors"
                   >
                     <span className="text-xs font-semibold text-white">Instagram</span>
@@ -174,7 +174,7 @@ export function Footer() {
                     href={facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Facebook Domaine Essaoudi"
+                    aria-label="Facebook la ferme Essaoudi"
                     className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#0F331F] border border-[#1B4D31] hover:border-[#4BA86B]/60 transition-colors"
                   >
                     <span className="text-xs font-semibold text-white">Facebook</span>

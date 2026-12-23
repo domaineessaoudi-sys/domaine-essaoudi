@@ -200,7 +200,7 @@ export function GalleryPage() {
                   </span>
                 </div>
                 <div className="text-xs text-[#516358]">
-                  Domaine Essaoudi · Chaouia, Maroc
+                  la ferme Essaoudi · Chaouia, Maroc
                 </div>
               </div>
             </div>

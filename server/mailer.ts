@@ -54,7 +54,7 @@ export function getSmtpConfig() {
   const host = (process.env.SMTP_HOST || (user ? 'smtp.gmail.com' : '')).trim();
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
-  const from = (process.env.SMTP_FROM || (user ? `Domaine Essaoudi <${user}>` : '')).trim();
+  const from = (process.env.SMTP_FROM || (user ? `la ferme Essaoudi <${user}>` : '')).trim();
 
   return {
     configured: Boolean(host && user && pass),
@@ -188,7 +188,7 @@ export async function sendOrderNotificationEmail(
   const subject = `Nouvelle Commande ${order.id} — ${order.customer_name} (${order.total_mad} MAD)`;
 
   const text = [
-    `Nouvelle commande reçue sur Domaine Essaoudi`,
+    `Nouvelle commande reçue sur la ferme Essaoudi`,
     `Référence : ${order.id}`,
     `Date : ${order.created_at}`,
     ``,
@@ -214,7 +214,7 @@ export async function sendOrderNotificationEmail(
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#0f2418;background:#f7faf7;padding:24px;border-radius:12px;">
       <div style="background:#0e3b22;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0;">
-        <h2 style="margin:0;font-size:18px;">Nouvelle Commande — Domaine Essaoudi</h2>
+        <h2 style="margin:0;font-size:18px;">Nouvelle Commande — la ferme Essaoudi</h2>
         <p style="margin:4px 0 0;font-size:13px;color:#c7ddd0;">Réf : ${escapeHtml(order.id)}</p>
       </div>
       <div style="background:#ffffff;padding:20px 22px;border:1px solid #dce8df;border-top:none;border-radius:0 0 10px 10px;">
@@ -305,7 +305,7 @@ export async function sendContactNotificationEmail(
       from: cfg.from,
       to: target,
       replyTo: msg.email || undefined,
-      subject: `[Contact Domaine Essaoudi] ${msg.subject} — ${msg.name}`,
+      subject: `[Contact la ferme Essaoudi] ${msg.subject} — ${msg.name}`,
       text: `De : ${msg.name}\nTéléphone : ${msg.phone}\nEmail : ${msg.email || '—'}\nSujet : ${msg.subject}\n\n${msg.message}`,
     });
     return { sent: true, status: 'sent', recipient: target, messageId: info.messageId };
