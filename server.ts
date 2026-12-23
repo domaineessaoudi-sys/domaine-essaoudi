@@ -250,7 +250,7 @@ app.post('/api/orders', async (req, res) => {
       delivery_zone: deliveryMethod === 'pickup' ? 'pickup' : zone.id,
       address:
         deliveryMethod === 'pickup'
-          ? 'Retrait direct Domaine Essaoudi, Douar Ouled Ziane'
+          ? 'Retrait direct la ferme Essaoudi, Douar Ouled Ziane'
           : address,
       delivery_method: deliveryMethod,
       delivery_fee_mad: deliveryFeeMad,
@@ -462,7 +462,7 @@ app.post('/api/admin/login', async (req, res) => {
           try {
             const scrypt = crypto.scryptSync(password, salt, 64).toString('hex');
             if (scrypt === storedHash) valid = true;
-          } catch {}
+          } catch { }
         }
       }
 
@@ -539,563 +539,603 @@ app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
   }
 });
 
-app.post('/api/admin/upload', requireAdmin, (req, res) => {
-  const dataUrl = String(req.body?.dataUrl || '');
-  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
-  if (!match) {
-    res.status(400).json({ error: 'Invalid image format. Only JPEG, PNG, and WebP are allowed.' });
-    return;
-  }
-  const mime = match[1];
-  const buffer = Buffer.from(match[2], 'base64');
-  if (buffer.length > 3 * 1024 * 1024) {
-    res.status(400).json({ error: 'Image size exceeds 3 MB limit.' });
-    return;
-  }
-
-  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-  const filename = `product-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-  const target = path.resolve(uploadsDir, filename);
-  if (!target.startsWith(uploadsDir + path.sep)) {
-    res.status(400).json({ error: 'Invalid upload path.' });
-    return;
-  }
-  fs.writeFileSync(target, buffer);
-  res.status(201).json({ url: `/uploads/${filename}` });
-});
-
-app.post('/api/admin/products', requireAdmin, async (req, res) => {
-  try {
-    const b = req.body || {};
-    const category = b.category;
-    if (!['vegetables', 'olive-oil', 'poultry'].includes(category)) {
-      res.status(400).json({ error: 'Valid category is required.' });
+  app.post('/api/admin/upload', requireAdmin, async (req, res) => {
+    const dataUrl = String(req.body?.dataUrl || '');
+    const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+    if (!match) {
+      res.status(400).json({ error: 'Invalid image format. Only JPEG, PNG, and WebP are allowed.' });
       return;
     }
-    const nameFr = String(b.name_fr || '').trim();
-    const nameEn = String(b.name_en || nameFr).trim();
-    const nameAr = String(b.name_ar || nameFr).trim();
-    const priceMad = Number(b.price_mad);
-    const stock = Math.max(0, Math.floor(Number(b.stock ?? 0)));
-    const imageUrl = String(
-      b.image_url || '/src/assets/images/cat_fresh_vegetables_1795435654556.jpg'
-    ).trim();
-
-    if (!nameFr || !Number.isFinite(priceMad) || priceMad <= 0) {
-      res.status(400).json({ error: 'Product name and positive price in MAD are required.' });
-      return;
-    }
-    if (!isSafeImageUrl(imageUrl)) {
-      res.status(400).json({ error: 'Invalid image URL.' });
+    const mime = match[1];
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 3 * 1024 * 1024) {
+      res.status(400).json({ error: 'Image size exceeds 3 MB limit.' });
       return;
     }
 
-    const created = await createProduct({
-      category,
-      subcategory: String(b.subcategory || 'general').trim(),
-      name_fr: nameFr,
-      name_en: nameEn,
-      name_ar: nameAr,
-      desc_fr: String(b.desc_fr || '').trim(),
-      desc_en: String(b.desc_en || '').trim(),
-      desc_ar: String(b.desc_ar || '').trim(),
-      price_mad: Math.round(priceMad * 100) / 100,
-      unit_fr: String(b.unit_fr || '1 kg').trim(),
-      unit_en: String(b.unit_en || '1 kg').trim(),
-      unit_ar: String(b.unit_ar || '1 كغ').trim(),
-      stock,
-      available: b.available !== false,
-      featured: Boolean(b.featured),
-      image_url: imageUrl,
-      variants: Array.isArray(b.variants) ? b.variants : [],
-      harvest_note_fr: String(b.harvest_note_fr || '').trim(),
-      harvest_note_en: String(b.harvest_note_en || '').trim(),
-      harvest_note_ar: String(b.harvest_note_ar || '').trim(),
-    });
-    res.status(201).json({ product: created });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to create product.',
-    });
-  }
-});
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+    const filename = `product-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
 
-app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
-  try {
-    const b = req.body || {};
-    if (b.image_url !== undefined && !isSafeImageUrl(String(b.image_url))) {
-      res.status(400).json({ error: 'Invalid image URL.' });
-      return;
-    }
-    if (b.price_mad !== undefined && (!Number.isFinite(Number(b.price_mad)) || Number(b.price_mad) <= 0)) {
-      res.status(400).json({ error: 'Price must be positive.' });
-      return;
-    }
-    const updated = await updateProduct(req.params.id, {
-      ...b,
-      price_mad: b.price_mad !== undefined ? Math.round(Number(b.price_mad) * 100) / 100 : undefined,
-      stock: b.stock !== undefined ? Math.max(0, Math.floor(Number(b.stock))) : undefined,
-    });
-    if (!updated) {
-      res.status(404).json({ error: 'Product not found.' });
-      return;
-    }
-    res.json({ product: updated });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to update product.',
-    });
-  }
-});
+    const cfg = getStoredSupabaseConfig();
+    if (cfg.projectUrl && cfg.serviceRoleKey) {
+      try {
+        const baseUrl = cfg.projectUrl.replace(/\/+$/, '');
+        const authHeaders = {
+          Authorization: `Bearer ${cfg.serviceRoleKey}`,
+          apikey: cfg.serviceRoleKey,
+        };
 
-app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
-  try {
-    const deleted = await deleteProduct(req.params.id);
-    if (!deleted) {
-      res.status(404).json({ error: 'Product not found.' });
-      return;
-    }
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to delete product.',
-    });
-  }
-});
+        // Ensure public bucket exists (ignore 409 if already created)
+        await fetch(`${baseUrl}/storage/v1/bucket`, {
+          method: 'POST',
+          headers: { ...authHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: 'product-images', name: 'product-images', public: true }),
+        }).catch(() => { });
 
-app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
-  try {
-    const orders = await listOrders();
-    res.json({ orders });
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unable to load orders.',
-    });
-  }
-});
-
-app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
-  try {
-    const status = req.body?.status as OrderStatus;
-    if (!['pending', 'confirmed', 'preparing', 'shipped', 'completed', 'cancelled'].includes(status)) {
-      res.status(400).json({ error: 'Invalid order status.' });
-      return;
-    }
-    const updated = await updateOrderStatus(req.params.id, status);
-    if (!updated) {
-      res.status(404).json({ error: 'Order not found.' });
-      return;
-    }
-    res.json({ order: updated });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to update order status.',
-    });
-  }
-});
-
-app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
-  try {
-    const deleted = await deleteOrder(req.params.id);
-    if (!deleted) {
-      res.status(404).json({ error: 'Order not found.' });
-      return;
-    }
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to delete order.',
-    });
-  }
-});
-
-app.put('/api/admin/content', requireAdmin, async (req, res) => {
-  try {
-    const body = { ...(req.body || {}) };
-    if (typeof body.emailjsServiceId === 'string') {
-      body.emailjsServiceId = body.emailjsServiceId.trim().slice(0, 120);
-    }
-    if (typeof body.emailjsTemplateId === 'string') {
-      body.emailjsTemplateId = body.emailjsTemplateId.trim().slice(0, 120);
-    }
-    if (typeof body.emailjsPublicKey === 'string') {
-      body.emailjsPublicKey = body.emailjsPublicKey.trim().slice(0, 120);
-    }
-    if (typeof body.email === 'string') {
-      body.email = body.email.trim().slice(0, 160);
-    }
-    if (typeof body.freeDeliveryPromo === 'boolean') {
-      body.freeDeliveryPromo = Boolean(body.freeDeliveryPromo);
-    }
-    if (Array.isArray(body.deliveryZones)) {
-      body.deliveryZones = body.deliveryZones
-        .slice(0, 50)
-        .map((z: Record<string, unknown>, idx: number) => {
-          const nameFr = String(z?.name_fr || z?.name_en || `Zone ${idx + 1}`).trim().slice(0, 120);
-          const feeRaw = Number(z?.fee_mad);
-          const thresholdRaw = Number(z?.free_threshold_mad);
-          const slugBase = nameFr
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
-          return {
-            id: String(z?.id || `${slugBase || 'zone'}-${idx + 1}`).trim().slice(0, 80),
-            name_fr: nameFr,
-            name_en: String(z?.name_en || nameFr).trim().slice(0, 120),
-            name_ar: String(z?.name_ar || nameFr).trim().slice(0, 120),
-            fee_mad: Number.isFinite(feeRaw) && feeRaw >= 0 ? Math.round(feeRaw * 100) / 100 : 0,
-            free_threshold_mad:
-              Number.isFinite(thresholdRaw) && thresholdRaw >= 0
-                ? Math.round(thresholdRaw * 100) / 100
-                : 0,
-            eta_fr: String(z?.eta_fr || 'Livraison sous 24h – 48h').trim().slice(0, 140),
-            eta_en: String(z?.eta_en || z?.eta_fr || 'Delivery within 24h – 48h').trim().slice(0, 140),
-            eta_ar: String(z?.eta_ar || z?.eta_fr || 'التوصيل خلال 24 – 48 ساعة').trim().slice(0, 140),
-          };
+        const uploadRes = await fetch(`${baseUrl}/storage/v1/object/product-images/${filename}`, {
+          method: 'POST',
+          headers: {
+            ...authHeaders,
+            'Content-Type': mime,
+            'x-upsert': 'true',
+          },
+          body: buffer,
         });
-    }
-    if (Array.isArray(body.instagramPosts)) {
-      body.instagramPosts = body.instagramPosts
-        .slice(0, 40)
-        .map((p: Record<string, unknown>, idx: number) => ({
-          id: String(p?.id || `ig-${Date.now()}-${idx}`).slice(0, 64),
-          postUrl: String(p?.postUrl || 'https://www.instagram.com/domaineessaoudi/').trim().slice(0, 400),
-          imageUrl: String(p?.imageUrl || '').trim().slice(0, 500),
-          caption_fr: String(p?.caption_fr || '').trim().slice(0, 500),
-          caption_en: String(p?.caption_en || p?.caption_fr || '').trim().slice(0, 500),
-          caption_ar: String(p?.caption_ar || p?.caption_fr || '').trim().slice(0, 500),
-          category: ['farm', 'vegetables', 'olive-oil', 'poultry'].includes(String(p?.category))
-            ? String(p.category)
-            : 'farm',
-        }));
-    }
-    const updated = await updateSiteContent(body);
-    res.json({ content: updated });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to save site content.',
-    });
-  }
-});
 
-app.get('/api/admin/email-status', requireAdmin, async (_req, res) => {
-  try {
-    const smtpCfg = getSmtpConfig();
-    const ejCfg = getEmailJsServerConfig();
-    const content = await getSiteContent();
-    const recipientEmail = resolveOrderRecipientEmail(content.email);
-    const serviceId = (content.emailjsServiceId || ejCfg.serviceId || '').trim();
-    const templateId = (content.emailjsTemplateId || ejCfg.templateId || '').trim();
-    const publicKey = (content.emailjsPublicKey || ejCfg.publicKey || '').trim();
-    const emailjsConfigured = Boolean(serviceId && templateId && publicKey);
-
-    res.json({
-      configured: emailjsConfigured || smtpCfg.configured,
-      emailjsConfigured,
-      smtpConfigured: smtpCfg.configured,
-      emailjsServiceId: serviceId,
-      emailjsTemplateId: templateId,
-      smtpHost: smtpCfg.host || 'smtp.gmail.com',
-      smtpPort: smtpCfg.port,
-      smtpUser: smtpCfg.user ? `${smtpCfg.user.slice(0, 3)}***` : '',
-      recipientEmail,
-    });
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unable to check email status.',
-    });
-  }
-});
-
-app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
-  try {
-    const content = await getSiteContent();
-    const recipientEmail = resolveOrderRecipientEmail(content.email);
-    const testOrder = {
-      id: `TEST-${Date.now().toString().slice(-6)}`,
-      customer_name: 'Test Domaine Essaoudi',
-      customer_phone: '+212654538595',
-      customer_email: recipientEmail,
-      city: 'Berrechid',
-      delivery_zone: 'casablanca-chaouia',
-      address: 'Douar Ouled Ziane, Route de Berrechid',
-      delivery_method: 'delivery' as const,
-      delivery_fee_mad: 0,
-      subtotal_mad: 250,
-      total_mad: 250,
-      notes: 'Test de réception des commandes par email',
-      status: 'pending' as const,
-      items: [
-        {
-          productId: 'oil-beldi-1l',
-          variantId: '5l',
-          variantLabel: '5 Litres',
-          name: 'Huile d’Olive Haouzia Vierge Extra',
-          price_mad: 250,
-          quantity: 1,
-          line_total_mad: 250,
-        },
-      ],
-      created_at: new Date().toISOString(),
-    };
-
-    const result = await sendOrderNotificationEmail(testOrder, recipientEmail);
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unable to send test email.',
-    });
-  }
-});
-
-app.get('/api/admin/messages', requireAdmin, async (_req, res) => {
-  try {
-    const messages = await listContactMessages();
-    res.json({ messages });
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unable to load contact messages.',
-    });
-  }
-});
-
-app.patch('/api/admin/messages/:id', requireAdmin, async (req, res) => {
-  try {
-    const status = req.body?.status;
-    if (!['unread', 'read', 'replied'].includes(status)) {
-      res.status(400).json({ error: 'Invalid message status.' });
-      return;
-    }
-    const updated = await updateContactMessageStatus(req.params.id, status);
-    if (!updated) {
-      res.status(404).json({ error: 'Message not found.' });
-      return;
-    }
-    res.json({ message: updated });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Unable to update contact message status.',
-    });
-  }
-});
-
-// ─────────────────────────────────────────────────────────────
-// Admin Users CRUD — table: admin_auth (via Supabase REST API)
-// ─────────────────────────────────────────────────────────────
-
-// List all users from admin_auth table
-app.get('/api/admin/users', requireAdmin, async (_req, res) => {
-  try {
-    const rows = await supabaseAuthRest('admin_auth?select=id,username,email,role,created_at,updated_at&order=id.desc');
-    const users = (Array.isArray(rows) ? rows : []).map((u) => ({
-      id: String(u.id),
-      username: u.username || 'admin',
-      email: u.email || '',
-      role: u.role || 'admin',
-      created_at: u.created_at || u.updated_at || new Date().toISOString(),
-      updated_at: u.updated_at || new Date().toISOString(),
-    }));
-    res.json({ users });
-  } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Erreur chargement utilisateurs.' });
-  }
-});
-
-// Create user
-app.post('/api/admin/users', requireAdmin, async (req, res) => {
-  try {
-    const { username, email, password, role } = req.body || {};
-    if (!username || typeof username !== 'string' || username.trim().length < 2) {
-      res.status(400).json({ error: "Nom d'utilisateur requis (min 2 caractères)." });
-      return;
-    }
-    if (!password || typeof password !== 'string' || password.length < 6) {
-      res.status(400).json({ error: 'Mot de passe requis (min 6 caractères).' });
-      return;
-    }
-    const allowedRoles = ['admin', 'editor', 'viewer'];
-    const safeRole = allowedRoles.includes(role) ? role : 'viewer';
-    const salt = crypto.randomBytes(16).toString('hex');
-    const passwordHash = crypto.createHmac('sha256', salt).update(password).digest('hex');
-    const now = new Date().toISOString();
-
-    // Query max id to prevent "null value in column id violates not-null constraint"
-    const maxRows = await supabaseAuthRest('admin_auth?select=id&order=id.desc&limit=1').catch(() => []);
-    let nextId = 1;
-    if (Array.isArray(maxRows) && maxRows.length > 0) {
-      const topId = Number(maxRows[0]?.id);
-      if (Number.isFinite(topId)) {
-        nextId = topId + 1;
+        if (uploadRes.ok) {
+          res.status(201).json({ url: `${baseUrl}/storage/v1/object/public/product-images/${filename}` });
+          return;
+        }
+        const errText = await uploadRes.text().catch(() => '');
+        res.status(502).json({ error: `Supabase Storage upload failed: ${errText || uploadRes.status}` });
+        return;
+      } catch (err) {
+        res.status(502).json({ error: err instanceof Error ? err.message : 'Supabase Storage upload failed.' });
+        return;
       }
     }
 
-    const inserted = await supabaseAuthRest('admin_auth', {
-      method: 'POST',
-      prefer: 'return=representation',
-      body: {
-        id: nextId,
-        username: username.trim(),
-        email: (email || '').trim(),
-        password_hash: passwordHash,
-        salt,
-        role: safeRole,
-        created_at: now,
-        updated_at: now,
-      },
-    });
-
-    const user = Array.isArray(inserted) ? inserted[0] : inserted;
-    res.json({ user });
-  } catch (err) {
-    const rawMsg = err instanceof Error ? err.message : 'Erreur création utilisateur.';
-    if (rawMsg.includes('admin_auth_id_check')) {
-      res.status(400).json({
-        error: "La table Supabase 'admin_auth' contient une contrainte limitant à un seul administrateur. Exécutez dans Supabase SQL Editor : ALTER TABLE admin_auth DROP CONSTRAINT IF EXISTS admin_auth_id_check;",
-      });
+    const target = path.resolve(uploadsDir, filename);
+    if (!target.startsWith(uploadsDir + path.sep)) {
+      res.status(400).json({ error: 'Invalid upload path.' });
       return;
     }
-    res.status(400).json({ error: rawMsg });
-  }
-});
+    fs.writeFileSync(target, buffer);
+    res.status(201).json({ url: `/uploads/${filename}` });
+  });
 
-// Update user
-app.patch('/api/admin/users/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = req.params.id;
-    const { username, email, password, role } = req.body || {};
-    const allowedRoles = ['admin', 'editor', 'viewer'];
-    const patchBody: Record<string, unknown> = {
-      updated_at: new Date().toISOString(),
-    };
-    if (username && typeof username === 'string' && username.trim().length >= 2) {
-      patchBody.username = username.trim();
+  app.post('/api/admin/products', requireAdmin, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const category = b.category;
+      if (!['vegetables', 'olive-oil', 'poultry'].includes(category)) {
+        res.status(400).json({ error: 'Valid category is required.' });
+        return;
+      }
+      const nameFr = String(b.name_fr || '').trim();
+      const nameEn = String(b.name_en || nameFr).trim();
+      const nameAr = String(b.name_ar || nameFr).trim();
+      const priceMad = Number(b.price_mad);
+      const stock = Math.max(0, Math.floor(Number(b.stock ?? 0)));
+      const imageUrl = String(
+        b.image_url || '/src/assets/images/cat_fresh_vegetables_1795435654556.jpg'
+      ).trim();
+
+      if (!nameFr || !Number.isFinite(priceMad) || priceMad <= 0) {
+        res.status(400).json({ error: 'Product name and positive price in MAD are required.' });
+        return;
+      }
+      if (!isSafeImageUrl(imageUrl)) {
+        res.status(400).json({ error: 'Invalid image URL.' });
+        return;
+      }
+
+      const created = await createProduct({
+        category,
+        subcategory: String(b.subcategory || 'general').trim(),
+        name_fr: nameFr,
+        name_en: nameEn,
+        name_ar: nameAr,
+        desc_fr: String(b.desc_fr || '').trim(),
+        desc_en: String(b.desc_en || '').trim(),
+        desc_ar: String(b.desc_ar || '').trim(),
+        price_mad: Math.round(priceMad * 100) / 100,
+        unit_fr: String(b.unit_fr || '1 kg').trim(),
+        unit_en: String(b.unit_en || '1 kg').trim(),
+        unit_ar: String(b.unit_ar || '1 كغ').trim(),
+        stock,
+        available: b.available !== false,
+        featured: Boolean(b.featured),
+        image_url: imageUrl,
+        variants: Array.isArray(b.variants) ? b.variants : [],
+        harvest_note_fr: String(b.harvest_note_fr || '').trim(),
+        harvest_note_en: String(b.harvest_note_en || '').trim(),
+        harvest_note_ar: String(b.harvest_note_ar || '').trim(),
+      });
+      res.status(201).json({ product: created });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to create product.',
+      });
     }
-    if (email !== undefined) {
-      patchBody.email = String(email).trim();
+  });
+
+  app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
+    try {
+      const b = req.body || {};
+      if (b.image_url !== undefined && !isSafeImageUrl(String(b.image_url))) {
+        res.status(400).json({ error: 'Invalid image URL.' });
+        return;
+      }
+      if (b.price_mad !== undefined && (!Number.isFinite(Number(b.price_mad)) || Number(b.price_mad) <= 0)) {
+        res.status(400).json({ error: 'Price must be positive.' });
+        return;
+      }
+      const updated = await updateProduct(req.params.id, {
+        ...b,
+        price_mad: b.price_mad !== undefined ? Math.round(Number(b.price_mad) * 100) / 100 : undefined,
+        stock: b.stock !== undefined ? Math.max(0, Math.floor(Number(b.stock))) : undefined,
+      });
+      if (!updated) {
+        res.status(404).json({ error: 'Product not found.' });
+        return;
+      }
+      res.json({ product: updated });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to update product.',
+      });
     }
-    if (role && allowedRoles.includes(role)) {
-      patchBody.role = role;
+  });
+
+  app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
+    try {
+      const deleted = await deleteProduct(req.params.id);
+      if (!deleted) {
+        res.status(404).json({ error: 'Product not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to delete product.',
+      });
     }
-    if (password && typeof password === 'string' && password.length >= 6) {
+  });
+
+  app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
+    try {
+      const orders = await listOrders();
+      res.json({ orders });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Unable to load orders.',
+      });
+    }
+  });
+
+  app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
+    try {
+      const status = req.body?.status as OrderStatus;
+      if (!['pending', 'confirmed', 'preparing', 'shipped', 'completed', 'cancelled'].includes(status)) {
+        res.status(400).json({ error: 'Invalid order status.' });
+        return;
+      }
+      const updated = await updateOrderStatus(req.params.id, status);
+      if (!updated) {
+        res.status(404).json({ error: 'Order not found.' });
+        return;
+      }
+      res.json({ order: updated });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to update order status.',
+      });
+    }
+  });
+
+  app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
+    try {
+      const deleted = await deleteOrder(req.params.id);
+      if (!deleted) {
+        res.status(404).json({ error: 'Order not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to delete order.',
+      });
+    }
+  });
+
+  app.put('/api/admin/content', requireAdmin, async (req, res) => {
+    try {
+      const body = { ...(req.body || {}) };
+      if (typeof body.emailjsServiceId === 'string') {
+        body.emailjsServiceId = body.emailjsServiceId.trim().slice(0, 120);
+      }
+      if (typeof body.emailjsTemplateId === 'string') {
+        body.emailjsTemplateId = body.emailjsTemplateId.trim().slice(0, 120);
+      }
+      if (typeof body.emailjsPublicKey === 'string') {
+        body.emailjsPublicKey = body.emailjsPublicKey.trim().slice(0, 120);
+      }
+      if (typeof body.email === 'string') {
+        body.email = body.email.trim().slice(0, 160);
+      }
+      if (typeof body.freeDeliveryPromo === 'boolean') {
+        body.freeDeliveryPromo = Boolean(body.freeDeliveryPromo);
+      }
+      if (Array.isArray(body.deliveryZones)) {
+        body.deliveryZones = body.deliveryZones
+          .slice(0, 50)
+          .map((z: Record<string, unknown>, idx: number) => {
+            const nameFr = String(z?.name_fr || z?.name_en || `Zone ${idx + 1}`).trim().slice(0, 120);
+            const feeRaw = Number(z?.fee_mad);
+            const thresholdRaw = Number(z?.free_threshold_mad);
+            const slugBase = nameFr
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '');
+            return {
+              id: String(z?.id || `${slugBase || 'zone'}-${idx + 1}`).trim().slice(0, 80),
+              name_fr: nameFr,
+              name_en: String(z?.name_en || nameFr).trim().slice(0, 120),
+              name_ar: String(z?.name_ar || nameFr).trim().slice(0, 120),
+              fee_mad: Number.isFinite(feeRaw) && feeRaw >= 0 ? Math.round(feeRaw * 100) / 100 : 0,
+              free_threshold_mad:
+                Number.isFinite(thresholdRaw) && thresholdRaw >= 0
+                  ? Math.round(thresholdRaw * 100) / 100
+                  : 0,
+              eta_fr: String(z?.eta_fr || 'Livraison sous 24h – 48h').trim().slice(0, 140),
+              eta_en: String(z?.eta_en || z?.eta_fr || 'Delivery within 24h – 48h').trim().slice(0, 140),
+              eta_ar: String(z?.eta_ar || z?.eta_fr || 'التوصيل خلال 24 – 48 ساعة').trim().slice(0, 140),
+            };
+          });
+      }
+      if (Array.isArray(body.instagramPosts)) {
+        body.instagramPosts = body.instagramPosts
+          .slice(0, 40)
+          .map((p: Record<string, unknown>, idx: number) => ({
+            id: String(p?.id || `ig-${Date.now()}-${idx}`).slice(0, 64),
+            postUrl: String(p?.postUrl || 'https://www.instagram.com/domaineessaoudi/').trim().slice(0, 400),
+            imageUrl: String(p?.imageUrl || '').trim().slice(0, 500),
+            caption_fr: String(p?.caption_fr || '').trim().slice(0, 500),
+            caption_en: String(p?.caption_en || p?.caption_fr || '').trim().slice(0, 500),
+            caption_ar: String(p?.caption_ar || p?.caption_fr || '').trim().slice(0, 500),
+            category: ['farm', 'vegetables', 'olive-oil', 'poultry'].includes(String(p?.category))
+              ? String(p.category)
+              : 'farm',
+          }));
+      }
+      const updated = await updateSiteContent(body);
+      res.json({ content: updated });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to save site content.',
+      });
+    }
+  });
+
+  app.get('/api/admin/email-status', requireAdmin, async (_req, res) => {
+    try {
+      const smtpCfg = getSmtpConfig();
+      const ejCfg = getEmailJsServerConfig();
+      const content = await getSiteContent();
+      const recipientEmail = resolveOrderRecipientEmail(content.email);
+      const serviceId = (content.emailjsServiceId || ejCfg.serviceId || '').trim();
+      const templateId = (content.emailjsTemplateId || ejCfg.templateId || '').trim();
+      const publicKey = (content.emailjsPublicKey || ejCfg.publicKey || '').trim();
+      const emailjsConfigured = Boolean(serviceId && templateId && publicKey);
+
+      res.json({
+        configured: emailjsConfigured || smtpCfg.configured,
+        emailjsConfigured,
+        smtpConfigured: smtpCfg.configured,
+        emailjsServiceId: serviceId,
+        emailjsTemplateId: templateId,
+        smtpHost: smtpCfg.host || 'smtp.gmail.com',
+        smtpPort: smtpCfg.port,
+        smtpUser: smtpCfg.user ? `${smtpCfg.user.slice(0, 3)}***` : '',
+        recipientEmail,
+      });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Unable to check email status.',
+      });
+    }
+  });
+
+  app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
+    try {
+      const content = await getSiteContent();
+      const recipientEmail = resolveOrderRecipientEmail(content.email);
+      const testOrder = {
+        id: `TEST-${Date.now().toString().slice(-6)}`,
+        customer_name: 'Test la ferme Essaoudi',
+        customer_phone: '+212654538595',
+        customer_email: recipientEmail,
+        city: 'Berrechid',
+        delivery_zone: 'casablanca-chaouia',
+        address: 'Douar Ouled Ziane, Route de Berrechid',
+        delivery_method: 'delivery' as const,
+        delivery_fee_mad: 0,
+        subtotal_mad: 250,
+        total_mad: 250,
+        notes: 'Test de réception des commandes par email',
+        status: 'pending' as const,
+        items: [
+          {
+            productId: 'oil-beldi-1l',
+            variantId: '5l',
+            variantLabel: '5 Litres',
+            name: 'Huile d’Olive Haouzia Vierge Extra',
+            price_mad: 250,
+            quantity: 1,
+            line_total_mad: 250,
+          },
+        ],
+        created_at: new Date().toISOString(),
+      };
+
+      const result = await sendOrderNotificationEmail(testOrder, recipientEmail);
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Unable to send test email.',
+      });
+    }
+  });
+
+  app.get('/api/admin/messages', requireAdmin, async (_req, res) => {
+    try {
+      const messages = await listContactMessages();
+      res.json({ messages });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Unable to load contact messages.',
+      });
+    }
+  });
+
+  app.patch('/api/admin/messages/:id', requireAdmin, async (req, res) => {
+    try {
+      const status = req.body?.status;
+      if (!['unread', 'read', 'replied'].includes(status)) {
+        res.status(400).json({ error: 'Invalid message status.' });
+        return;
+      }
+      const updated = await updateContactMessageStatus(req.params.id, status);
+      if (!updated) {
+        res.status(404).json({ error: 'Message not found.' });
+        return;
+      }
+      res.json({ message: updated });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to update contact message status.',
+      });
+    }
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // Admin Users CRUD — table: admin_auth (via Supabase REST API)
+  // ─────────────────────────────────────────────────────────────
+
+  // List all users from admin_auth table
+  app.get('/api/admin/users', requireAdmin, async (_req, res) => {
+    try {
+      const rows = await supabaseAuthRest('admin_auth?select=id,username,email,role,created_at,updated_at&order=id.desc');
+      const users = (Array.isArray(rows) ? rows : []).map((u) => ({
+        id: String(u.id),
+        username: u.username || 'admin',
+        email: u.email || '',
+        role: u.role || 'admin',
+        created_at: u.created_at || u.updated_at || new Date().toISOString(),
+        updated_at: u.updated_at || new Date().toISOString(),
+      }));
+      res.json({ users });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Erreur chargement utilisateurs.' });
+    }
+  });
+
+  // Create user
+  app.post('/api/admin/users', requireAdmin, async (req, res) => {
+    try {
+      const { username, email, password, role } = req.body || {};
+      if (!username || typeof username !== 'string' || username.trim().length < 2) {
+        res.status(400).json({ error: "Nom d'utilisateur requis (min 2 caractères)." });
+        return;
+      }
+      if (!password || typeof password !== 'string' || password.length < 6) {
+        res.status(400).json({ error: 'Mot de passe requis (min 6 caractères).' });
+        return;
+      }
+      const allowedRoles = ['admin', 'editor', 'viewer'];
+      const safeRole = allowedRoles.includes(role) ? role : 'viewer';
       const salt = crypto.randomBytes(16).toString('hex');
-      patchBody.salt = salt;
-      patchBody.password_hash = crypto.createHmac('sha256', salt).update(password).digest('hex');
+      const passwordHash = crypto.createHmac('sha256', salt).update(password).digest('hex');
+      const now = new Date().toISOString();
+
+      // Query max id to prevent "null value in column id violates not-null constraint"
+      const maxRows = await supabaseAuthRest('admin_auth?select=id&order=id.desc&limit=1').catch(() => []);
+      let nextId = 1;
+      if (Array.isArray(maxRows) && maxRows.length > 0) {
+        const topId = Number(maxRows[0]?.id);
+        if (Number.isFinite(topId)) {
+          nextId = topId + 1;
+        }
+      }
+
+      const inserted = await supabaseAuthRest('admin_auth', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: {
+          id: nextId,
+          username: username.trim(),
+          email: (email || '').trim(),
+          password_hash: passwordHash,
+          salt,
+          role: safeRole,
+          created_at: now,
+          updated_at: now,
+        },
+      });
+
+      const user = Array.isArray(inserted) ? inserted[0] : inserted;
+      res.json({ user });
+    } catch (err) {
+      const rawMsg = err instanceof Error ? err.message : 'Erreur création utilisateur.';
+      if (rawMsg.includes('admin_auth_id_check')) {
+        res.status(400).json({
+          error: "La table Supabase 'admin_auth' contient une contrainte limitant à un seul administrateur. Exécutez dans Supabase SQL Editor : ALTER TABLE admin_auth DROP CONSTRAINT IF EXISTS admin_auth_id_check;",
+        });
+        return;
+      }
+      res.status(400).json({ error: rawMsg });
+    }
+  });
+
+  // Update user
+  app.patch('/api/admin/users/:id', requireAdmin, async (req, res) => {
+    try {
+      const id = req.params.id;
+      const { username, email, password, role } = req.body || {};
+      const allowedRoles = ['admin', 'editor', 'viewer'];
+      const patchBody: Record<string, unknown> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (username && typeof username === 'string' && username.trim().length >= 2) {
+        patchBody.username = username.trim();
+      }
+      if (email !== undefined) {
+        patchBody.email = String(email).trim();
+      }
+      if (role && allowedRoles.includes(role)) {
+        patchBody.role = role;
+      }
+      if (password && typeof password === 'string' && password.length >= 6) {
+        const salt = crypto.randomBytes(16).toString('hex');
+        patchBody.salt = salt;
+        patchBody.password_hash = crypto.createHmac('sha256', salt).update(password).digest('hex');
+      }
+
+      const updated = await supabaseAuthRest(`admin_auth?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        prefer: 'return=representation',
+        body: patchBody,
+      });
+
+      const user = Array.isArray(updated) ? updated[0] : updated;
+      res.json({ user });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Erreur mise à jour utilisateur.' });
+    }
+  });
+
+  // Delete user
+  app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
+    try {
+      const id = req.params.id;
+      await supabaseAuthRest(`admin_auth?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Erreur suppression utilisateur.' });
+    }
+  });
+
+  // Protected Supabase & SQL Editor Routes
+  app.get('/api/admin/supabase/config', requireAdmin, (_req, res) => {
+    res.json({ supabase: getPublicSupabaseStatus() });
+  });
+
+  app.put('/api/admin/supabase/config', requireAdmin, (req, res) => {
+    const b = req.body || {};
+    const result = saveSupabaseConfig({
+      projectUrl: typeof b.projectUrl === 'string' ? b.projectUrl : undefined,
+      anonKey: typeof b.anonKey === 'string' ? b.anonKey : undefined,
+      serviceRoleKey: typeof b.serviceRoleKey === 'string' ? b.serviceRoleKey : undefined,
+      postgresUri: typeof b.postgresUri === 'string' ? b.postgresUri : undefined,
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error || 'Configuration Supabase invalide.' });
+      return;
+    }
+    res.json({ supabase: result.status });
+  });
+
+  app.post('/api/admin/supabase/disconnect', requireAdmin, (_req, res) => {
+    res.json({ supabase: clearSupabaseConfig() });
+  });
+
+  app.post('/api/admin/supabase/test', requireAdmin, async (_req, res) => {
+    const result = await testSupabaseConnection();
+    res.status(result.ok ? 200 : 400).json(result);
+  });
+
+  app.post('/api/admin/supabase/sync', requireAdmin, async (_req, res) => {
+    try {
+      const result = await pushSchemaAndDataToSupabase();
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Erreur de synchronisation Supabase.',
+      });
+    }
+  });
+
+  app.get('/api/admin/supabase/export-sql', requireAdmin, async (_req, res) => {
+    try {
+      const sql = await exportSupabaseFullSql();
+      res.json({ sql });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Erreur lors de la génération du script SQL.',
+      });
+    }
+  });
+
+  app.post('/api/admin/sql/execute', requireAdmin, async (req, res) => {
+    const sql = typeof req.body?.sql === 'string' ? req.body.sql : '';
+    try {
+      const result = await executeSqlQuery({ target: 'supabase', sql });
+      res.json({ result });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Erreur lors de l’exécution SQL.',
+      });
+    }
+  });
+
+  async function startServer() {
+    if (process.env.NODE_ENV !== 'production') {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distDir, 'index.html'));
+      });
     }
 
-    const updated = await supabaseAuthRest(`admin_auth?id=eq.${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      prefer: 'return=representation',
-      body: patchBody,
-    });
-
-    const user = Array.isArray(updated) ? updated[0] : updated;
-    res.json({ user });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Erreur mise à jour utilisateur.' });
-  }
-});
-
-// Delete user
-app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = req.params.id;
-    await supabaseAuthRest(`admin_auth?id=eq.${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Erreur suppression utilisateur.' });
-  }
-});
-
-// Protected Supabase & SQL Editor Routes
-app.get('/api/admin/supabase/config', requireAdmin, (_req, res) => {
-  res.json({ supabase: getPublicSupabaseStatus() });
-});
-
-app.put('/api/admin/supabase/config', requireAdmin, (req, res) => {
-  const b = req.body || {};
-  const result = saveSupabaseConfig({
-    projectUrl: typeof b.projectUrl === 'string' ? b.projectUrl : undefined,
-    anonKey: typeof b.anonKey === 'string' ? b.anonKey : undefined,
-    serviceRoleKey: typeof b.serviceRoleKey === 'string' ? b.serviceRoleKey : undefined,
-    postgresUri: typeof b.postgresUri === 'string' ? b.postgresUri : undefined,
-  });
-  if (!result.ok) {
-    res.status(400).json({ error: result.error || 'Configuration Supabase invalide.' });
-    return;
-  }
-  res.json({ supabase: result.status });
-});
-
-app.post('/api/admin/supabase/disconnect', requireAdmin, (_req, res) => {
-  res.json({ supabase: clearSupabaseConfig() });
-});
-
-app.post('/api/admin/supabase/test', requireAdmin, async (_req, res) => {
-  const result = await testSupabaseConnection();
-  res.status(result.ok ? 200 : 400).json(result);
-});
-
-app.post('/api/admin/supabase/sync', requireAdmin, async (_req, res) => {
-  try {
-    const result = await pushSchemaAndDataToSupabase();
-    res.json(result);
-  } catch (err) {
-    res.status(400).json({
-      ok: false,
-      error: err instanceof Error ? err.message : 'Erreur de synchronisation Supabase.',
-    });
-  }
-});
-
-app.get('/api/admin/supabase/export-sql', requireAdmin, async (_req, res) => {
-  try {
-    const sql = await exportSupabaseFullSql();
-    res.json({ sql });
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Erreur lors de la génération du script SQL.',
-    });
-  }
-});
-
-app.post('/api/admin/sql/execute', requireAdmin, async (req, res) => {
-  const sql = typeof req.body?.sql === 'string' ? req.body.sql : '';
-  try {
-    const result = await executeSqlQuery({ target: 'supabase', sql });
-    res.json({ result });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Erreur lors de l’exécution SQL.',
-    });
-  }
-});
-
-async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`la ferme Essaoudi server running at http://0.0.0.0:${PORT}`);
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Domaine Essaoudi server running at http://0.0.0.0:${PORT}`);
-  });
-}
+  if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+    startServer();
+  }
 
-if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
-  startServer();
-}
-
-export default app;
-export { app };
+  export default app;
+  export { app };

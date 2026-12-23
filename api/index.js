@@ -10,7 +10,7 @@ import crypto from "node:crypto";
 import { Client as PgClient } from "pg";
 
 // src/utils/supabaseSql.ts
-var SUPABASE_SCHEMA_SQL = `-- Domaine Essaoudi \u2014 Schema & Permissions Supabase (PostgreSQL)
+var SUPABASE_SCHEMA_SQL = `-- la ferme Essaoudi \u2014 Schema & Permissions Supabase (PostgreSQL)
 -- Collez ce script dans Supabase SQL Editor (ou ex\xE9cutez-le ici via URI PostgreSQL)
 -- pour cr\xE9er les 4 tables et activer l'acc\xE8s dynamique du site.
 
@@ -260,10 +260,10 @@ ON CONFLICT (id) DO UPDATE SET
 -- Nettoyer toute donn\xE9e fictive (demo / test)
 DELETE FROM public.orders WHERE id IN ('ORD-2026-101', 'ORD-2026-102', 'ORD-2026-95007');
 
--- Produits r\xE9els Domaine Essaoudi
+-- Produits r\xE9els la ferme Essaoudi
 ${productStatements.join("\n\n")}
 
--- Contenu & Coordonn\xE9es r\xE9elles Domaine Essaoudi
+-- Contenu & Coordonn\xE9es r\xE9elles la ferme Essaoudi
 INSERT INTO public.site_content (key, value_json, updated_at)
 VALUES ('main', ${siteContentJson}::jsonb, NOW())
 ON CONFLICT (key) DO UPDATE SET
@@ -388,7 +388,7 @@ function saveStoredSupabaseConfig(config) {
 
 // server/db.ts
 var BASE_SITE_CONTENT = {
-  farmName: "Domaine Essaoudi",
+  farmName: "la ferme Essaoudi",
   heroTitle_fr: "La terre marocaine, cultiv\xE9e avec patience et sinc\xE9rit\xE9.",
   heroTitle_en: "Moroccan soil, cultivated with patience and sincerity.",
   heroTitle_ar: "\u0623\u0631\u0636 \u0645\u063A\u0631\u0628\u064A\u0629 \u0623\u0635\u064A\u0644\u0629\u060C \u062A\u064F\u0632\u0631\u0639 \u0628\u0639\u0646\u0627\u064A\u0629 \u0648\u0625\u062E\u0644\u0627\u0635.",
@@ -1236,7 +1236,7 @@ function buildEmailJsOrderParams(order, recipientEmail) {
   const deliveryLabel = order.delivery_method === "pickup" ? "Retrait \xE0 la ferme (Berrechid)" : "Livraison \xE0 domicile";
   const itemsSummary = formatOrderItemsForEmailJs(order);
   const fullMessage = [
-    `Nouvelle commande Domaine Essaoudi`,
+    `Nouvelle commande la ferme Essaoudi`,
     `R\xE9f\xE9rence : ${order.id}`,
     `Date : ${order.created_at}`,
     ``,
@@ -1257,7 +1257,7 @@ function buildEmailJsOrderParams(order, recipientEmail) {
   ].filter(Boolean).join("\n");
   return {
     to_email: targetEmail,
-    to_name: "Domaine Essaoudi",
+    to_name: "la ferme Essaoudi",
     from_name: order.customer_name,
     reply_to: order.customer_email || targetEmail,
     subject: `Nouvelle Commande ${order.id} \u2014 ${order.customer_name} (${order.total_mad} MAD)`,
@@ -1280,7 +1280,7 @@ function buildEmailJsOrderParams(order, recipientEmail) {
 function buildEmailJsContactParams(msg, recipientEmail) {
   const targetEmail = recipientEmail.trim() || DEFAULT_RECIPIENT_EMAIL;
   const fullMessage = [
-    `Message re\xE7u via Domaine Essaoudi`,
+    `Message re\xE7u via la ferme Essaoudi`,
     `Nom : ${msg.name}`,
     `T\xE9l\xE9phone : ${msg.phone}`,
     msg.email ? `Email : ${msg.email}` : "",
@@ -1290,7 +1290,7 @@ function buildEmailJsContactParams(msg, recipientEmail) {
   ].filter(Boolean).join("\n");
   return {
     to_email: targetEmail,
-    to_name: "Domaine Essaoudi",
+    to_name: "la ferme Essaoudi",
     from_name: msg.name,
     reply_to: msg.email || targetEmail,
     subject: `[Contact] ${msg.subject} \u2014 ${msg.name}`,
@@ -1336,7 +1336,7 @@ function getSmtpConfig() {
   const host = (process.env.SMTP_HOST || (user ? "smtp.gmail.com" : "")).trim();
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
-  const from = (process.env.SMTP_FROM || (user ? `Domaine Essaoudi <${user}>` : "")).trim();
+  const from = (process.env.SMTP_FROM || (user ? `la ferme Essaoudi <${user}>` : "")).trim();
   return {
     configured: Boolean(host && user && pass),
     host,
@@ -1445,7 +1445,7 @@ async function sendOrderNotificationEmail(order, recipientEmail) {
   ).join("");
   const subject = `Nouvelle Commande ${order.id} \u2014 ${order.customer_name} (${order.total_mad} MAD)`;
   const text = [
-    `Nouvelle commande re\xE7ue sur Domaine Essaoudi`,
+    `Nouvelle commande re\xE7ue sur la ferme Essaoudi`,
     `R\xE9f\xE9rence : ${order.id}`,
     `Date : ${order.created_at}`,
     ``,
@@ -1468,7 +1468,7 @@ async function sendOrderNotificationEmail(order, recipientEmail) {
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#0f2418;background:#f7faf7;padding:24px;border-radius:12px;">
       <div style="background:#0e3b22;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0;">
-        <h2 style="margin:0;font-size:18px;">Nouvelle Commande \u2014 Domaine Essaoudi</h2>
+        <h2 style="margin:0;font-size:18px;">Nouvelle Commande \u2014 la ferme Essaoudi</h2>
         <p style="margin:4px 0 0;font-size:13px;color:#c7ddd0;">R\xE9f : ${escapeHtml(order.id)}</p>
       </div>
       <div style="background:#ffffff;padding:20px 22px;border:1px solid #dce8df;border-top:none;border-radius:0 0 10px 10px;">
@@ -1551,7 +1551,7 @@ async function sendContactNotificationEmail(msg, recipientEmail) {
       from: cfg.from,
       to: target,
       replyTo: msg.email || void 0,
-      subject: `[Contact Domaine Essaoudi] ${msg.subject} \u2014 ${msg.name}`,
+      subject: `[Contact la ferme Essaoudi] ${msg.subject} \u2014 ${msg.name}`,
       text: `De : ${msg.name}
 T\xE9l\xE9phone : ${msg.phone}
 Email : ${msg.email || "\u2014"}
@@ -2348,7 +2348,7 @@ app.post("/api/orders", async (req, res) => {
       customer_email: customerEmail,
       city: deliveryMethod === "pickup" ? "Berrechid (Ferme)" : city,
       delivery_zone: deliveryMethod === "pickup" ? "pickup" : zone.id,
-      address: deliveryMethod === "pickup" ? "Retrait direct Domaine Essaoudi, Douar Ouled Ziane" : address,
+      address: deliveryMethod === "pickup" ? "Retrait direct la ferme Essaoudi, Douar Ouled Ziane" : address,
       delivery_method: deliveryMethod,
       delivery_fee_mad: deliveryFeeMad,
       subtotal_mad: subtotalMad,
@@ -2604,7 +2604,7 @@ app.get("/api/admin/stats", requireAdmin, async (_req, res) => {
     });
   }
 });
-app.post("/api/admin/upload", requireAdmin, (req, res) => {
+app.post("/api/admin/upload", requireAdmin, async (req, res) => {
   const dataUrl = String(req.body?.dataUrl || "");
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!match) {
@@ -2619,6 +2619,41 @@ app.post("/api/admin/upload", requireAdmin, (req, res) => {
   }
   const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
   const filename = `product-${Date.now()}-${crypto3.randomBytes(4).toString("hex")}.${ext}`;
+  const cfg = getStoredSupabaseConfig();
+  if (cfg.projectUrl && cfg.serviceRoleKey) {
+    try {
+      const baseUrl = cfg.projectUrl.replace(/\/+$/, "");
+      const authHeaders = {
+        Authorization: `Bearer ${cfg.serviceRoleKey}`,
+        apikey: cfg.serviceRoleKey
+      };
+      await fetch(`${baseUrl}/storage/v1/bucket`, {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: "product-images", name: "product-images", public: true })
+      }).catch(() => {
+      });
+      const uploadRes = await fetch(`${baseUrl}/storage/v1/object/product-images/${filename}`, {
+        method: "POST",
+        headers: {
+          ...authHeaders,
+          "Content-Type": mime,
+          "x-upsert": "true"
+        },
+        body: buffer
+      });
+      if (uploadRes.ok) {
+        res.status(201).json({ url: `${baseUrl}/storage/v1/object/public/product-images/${filename}` });
+        return;
+      }
+      const errText = await uploadRes.text().catch(() => "");
+      res.status(502).json({ error: `Supabase Storage upload failed: ${errText || uploadRes.status}` });
+      return;
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : "Supabase Storage upload failed." });
+      return;
+    }
+  }
   const target = path2.resolve(uploadsDir, filename);
   if (!target.startsWith(uploadsDir + path2.sep)) {
     res.status(400).json({ error: "Invalid upload path." });
@@ -2853,7 +2888,7 @@ app.post("/api/admin/test-email", requireAdmin, async (_req, res) => {
     const recipientEmail = resolveOrderRecipientEmail(content.email);
     const testOrder = {
       id: `TEST-${Date.now().toString().slice(-6)}`,
-      customer_name: "Test Domaine Essaoudi",
+      customer_name: "Test la ferme Essaoudi",
       customer_phone: "+212654538595",
       customer_email: recipientEmail,
       city: "Berrechid",
@@ -3098,7 +3133,7 @@ async function startServer() {
     });
   }
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Domaine Essaoudi server running at http://0.0.0.0:${PORT}`);
+    console.log(`la ferme Essaoudi server running at http://0.0.0.0:${PORT}`);
   });
 }
 if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {
