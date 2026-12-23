@@ -12,6 +12,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { GalleryPage } from './pages/GalleryPage';
+import { LegalPage } from './pages/LegalPage';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 
 function AppShell() {
@@ -40,6 +41,9 @@ function AppShell() {
     if (route === '/gallery') return <GalleryPage />;
     if (route === '/about') return <AboutPage />;
     if (route === '/contact') return <ContactPage />;
+    if (route === '/mentions-legales') return <LegalPage type="mentions" />;
+    if (route === '/confidentialite') return <LegalPage type="privacy" />;
+    if (route === '/cookies') return <LegalPage type="cookies" />;
     if (route === '/admin') return <AdminPage />;
     if (route.startsWith('/product/')) {
       const slug = route.slice('/product/'.length);

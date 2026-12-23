@@ -188,8 +188,40 @@ export function Footer() {
       </div>
 
       <div className="border-t border-[#15452A]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-center text-xs text-[#91B09D]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#91B09D]">
           <span>{t.footer.copyright}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a
+              href="/mentions-legales"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/mentions-legales');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              {lang === 'ar' ? 'الإشعارات القانونية' : lang === 'en' ? 'Legal Notice' : 'Mentions légales'}
+            </a>
+            <a
+              href="/confidentialite"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/confidentialite');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              {lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy Policy' : 'Confidentialité'}
+            </a>
+            <a
+              href="/cookies"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/cookies');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              {lang === 'ar' ? 'ملفات تعريف الارتباط' : lang === 'en' ? 'Cookie Management' : 'Gestion des cookies'}
+            </a>
+          </div>
         </div>
       </div>
     </footer>
